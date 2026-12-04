@@ -114,6 +114,16 @@ th{background:#e6edf4;color:var(--bleu)}
 .lien{background:none;border:0;text-decoration:underline;padding:6px 0}
 .ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord)}
 .defile{overflow-x:auto}
+.son{display:inline-flex;align-items:center;gap:5px;min-height:36px;min-width:44px;justify-content:center;padding:2px 11px;margin:0 2px;border-radius:999px;font-family:Georgia,"Times New Roman",serif;font-size:1.05em;line-height:1.2;vertical-align:baseline}
+.son .ico{font-size:.78em;opacity:.7}
+.son.joue{background:var(--bleu);color:#fff}
+.son.charge{opacity:.6;cursor:progress}
+.son.indispo{opacity:.45;border-style:dashed}
+.son:disabled{border-style:dashed;cursor:not-allowed}
+.grilleSons{table-layout:fixed;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;margin:6px 0}
+.grilleSons th{font-size:.85rem;padding:6px 3px}
+.grilleSons td{padding:5px 3px}
+.grilleSons .son{width:100%;min-height:44px;margin:0;padding:2px 4px;font-size:1.15em}
 @media print{nav,.pied{display:none}}
 </style>
 </head>
@@ -189,14 +199,79 @@ function riche(s){
     .replace(/&amp;nbsp;/g,'&nbsp;')
     .replace(/<br>[ \t]*\n/g,'<br>')
     .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
-    .replace(/\n/g,'<br>');
+    .replace(/\n/g,'<br>')
+    .replace(/\{\{grille-voyelles\}\}/g,grilleVoyelles)
+    .replace(/\{\{([^|{}]+)\|([^{}]+?)\}\}/g,function(m,t,c){return pastille(t.trim(),c.trim())});
 }
+
+/* ---------- Prononciation : pastilles et grille des voyelles ---------- */
+// Pour changer les caractères affichés, modifier uniquement "car".
+// "dossier" = nom du dossier dans Rappels (sans accents, minuscules).
+var VOYELLES='aeiou';
+var GRILLE_SONS=[
+  {dossier:'voyelles',titre:'Voyelles nues',car:['a','e','i','o','u']},
+  {dossier:'tui',titre:'Tuì',car:['à','è','ì','ò','ù']},
+  {dossier:'taumi',titre:'Tāumi',car:['ā','ē','ī','ō','ū']},
+  {dossier:'tafare',titre:'Tāfare',car:['â','ê','î','ô','û']}
+];
+function slugJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function pastille(txt,cle){
+  var k=String(cle).split('/').map(function(x){return slugJs(x)}).join('/'),id=SONS[k];
+  if(!id)return '<button type="button" class="son" disabled title="Son pas encore disponible">'+txt+'</button>';
+  return '<button type="button" class="son" data-a="son" data-son="'+esc(id)+'" aria-label="Écouter '+txt.replace(/<[^>]*>/g,'')+'">'+txt+'<span class="ico" aria-hidden="true">🔊</span></button>';
+}
+function grilleVoyelles(){
+  var h='<table class="grilleSons"><tr>';
+  GRILLE_SONS.forEach(function(g){h+='<th>'+esc(g.titre)+'</th>'});
+  h+='</tr>';
+  for(var i=0;i<VOYELLES.length;i++){
+    h+='<tr>';
+    GRILLE_SONS.forEach(function(g){h+='<td>'+pastille(g.car[i],g.dossier+'/'+VOYELLES.charAt(i))+'</td>'});
+    h+='</tr>';
+  }
+  return h+'</table>';
+}
+var sonCache={}, sonLoading={}, sonAudio=null, sonBtn=null;
+function chargeSons(ids){
+  var todo=ids.filter(function(i,p){return i&&ids.indexOf(i)===p&&!sonCache[i]&&!sonLoading[i]});
+  var lots=[];for(var i=0;i<todo.length;i+=25)lots.push(todo.slice(i,i+25));
+  return Promise.all(lots.map(function(lot){
+    var p=get({action:'sons',ids:lot}).then(function(j){
+      (j.sons||[]).forEach(function(s){sonCache[s.id]=URL.createObjectURL(b64Blob(s.data,s.mime))});
+      lot.forEach(function(x){delete sonLoading[x]});
+    }).catch(function(e){lot.forEach(function(x){delete sonLoading[x]});throw e});
+    lot.forEach(function(x){sonLoading[x]=p});
+    return p;
+  }));
+}
+function jouerSon(b){
+  var id=b.dataset.son;if(!id)return;
+  if(sonAudio){sonAudio.pause();if(sonBtn)sonBtn.classList.remove('joue')}
+  b.classList.remove('indispo');b.classList.add('charge');
+  var pr=sonCache[id]?Promise.resolve():(sonLoading[id]||chargeSons([id]));
+  pr.then(function(){
+    b.classList.remove('charge');
+    if(!sonCache[id]){b.classList.add('indispo');b.title='Son indisponible';return}
+    var au=new Audio(sonCache[id]);sonAudio=au;sonBtn=b;
+    b.classList.add('joue');
+    au.onended=au.onerror=function(){b.classList.remove('joue')};
+    au.play().catch(function(){b.classList.remove('joue')});
+  }).catch(function(){b.classList.remove('charge');b.classList.add('indispo');b.title='Son indisponible : réessayez'});
+}
+// Précharge les sons d'une fiche quand l'élève l'ouvre (les clics sont alors instantanés)
+document.addEventListener('toggle',function(ev){
+  var d=ev.target;
+  if(!d||!d.matches||!d.open||!d.matches('details.fiche'))return;
+  var ids=$$('[data-son]',d).map(function(x){return x.dataset.son});
+  if(ids.length)chargeSons(ids).catch(function(){});
+},true);
 function dateCourte(t){return new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function hash(s){var x=0;s=String(s);for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x}
  
 /* ---------- Données ---------- */
 var TEXTES=[], RAPPELS=[], CONSIGNES={};
+var SONS={};
 var USER=null, S=null, PROF=null, NOTES_ETU=null;
 var RETOURS={};
 var REC={}, cur=null, AUDIOS=[], AUDIOS_PROF=[];
@@ -371,6 +446,7 @@ function prepareContenu(c){
     });
   });
   RAPPELS=(c.rappels&&c.rappels.textes)||[];
+  SONS=(c.rappels&&c.rappels.sons)||{};
   CONSIGNES.R=(c.rappels&&c.rappels.consigne)||'';
 }
 // Un seul appel au lancement : progression + contenu + liste des audios
@@ -430,6 +506,7 @@ function bandeauNote(){
 }
 function montreOnglet(id){
   S.onglet=String(id);
+  if(sonAudio)sonAudio.pause();
   $$('nav button').forEach(function(b){b.classList.toggle('actif',b.dataset.onglet===S.onglet)});
   $$('.panneau').forEach(function(p){p.classList.toggle('actif',p.id==='p'+S.onglet)});
 }
@@ -982,6 +1059,7 @@ document.addEventListener('click',function(ev){
   else if(a==='mon-audio')ecouteRetour(id,'mon_audio','audMoi');
   else if(a==='aller')ecouteRetour(id,'mon_audio','audMoi',+b.dataset.t);
   else if(a==='correction')ecouteRetour(id,'correction','audCorr');
+  else if(a==='son')jouerSon(b);
   else if(a.indexOf('p-')===0)actionRetourProf(a,b);
   else if(a==='prof-suppr')profSupprime(+b.dataset.i);
   else if(a==='prof-refresh')profCharge(PROF.mdp).then(profAccueil).catch(function(e){alert(e.message)});
