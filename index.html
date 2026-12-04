@@ -110,7 +110,7 @@ th{background:#e6edf4;color:var(--bleu)}
   .entete{flex-direction:column;align-items:flex-start;gap:8px}
   .marque{font-size:1.15rem}
 }
- .barreEnr{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bord);padding:8px 0;margin:0 0 10px}
+ .barreEnr{position:sticky;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--bord);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0}
 @media print{nav,.pied{display:none}}
 </style>
 </head>
@@ -175,7 +175,7 @@ document.title=TITRE;
 // Pour afficher un logo à la place du texte :
 // var MARQUE='<div class="marque"><img src="data:image/png;base64,..." alt="Piirou"></div>';
 var MARQUE='<div class="marque">Piirou</div>';
-var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 7</div><em>fatuhia e Piirou</em></footer>';
+var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 8</div><em>fatuhia e Piirou</em></footer>';
  
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -423,8 +423,6 @@ function panneauTextes(v){
   if(!l.length)h+='<p>Aucun texte dans ce volet pour le moment.</p>';
   l.forEach(function(t){
     h+='<div class="card" data-id="'+esc(t.id)+'"><h3>'+esc(t.titre)+'<span class="badge"></span></h3>'+zoneImage(t.image)+zoneVideo(t.video);
-    if(v!==5)h+='<div class="barreEnr"><div class="ctl" style="margin:0"><button data-a="rec">● Enregistrer</button><button data-a="stop">■ Arrêter</button><span class="timer"></span>'+
-      '<button class="primaire" data-a="send">Envoyer à mon professeur</button><span class="msg"></span></div></div>';
     if(t.texte)h+='<div class="txt">'+riche(t.texte)+'</div>';
     if(v===5){
       if(t.oral)h+=BLOC_ORAL;
@@ -435,6 +433,8 @@ function panneauTextes(v){
       });
       h+='<div class="ctl"><button class="primaire" data-a="send-rep">Envoyer à mon professeur</button><span class="msg"></span></div></div>';
     }else{
+      h+='<div class="barreEnr"><div class="ctl" style="margin:0"><button data-a="rec">● Enregistrer</button><button data-a="stop">■ Arrêter</button><span class="timer"></span>'+
+      '<button class="primaire" data-a="send">Envoyer à mon professeur</button><span class="msg"></span></div></div>';
       h+='<audio controls hidden></audio>'+
         '<div class="retour">'+htmlRetour(t.id)+'</div></div>';
     }
