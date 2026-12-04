@@ -178,7 +178,7 @@ document.title=TITRE;
 // Pour afficher un logo à la place du texte :
 // var MARQUE='<div class="marque"><img src="data:image/png;base64,..." alt="Piirou"></div>';
 var MARQUE='<div class="marque">Piirou</div>';
-var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 9</div><em>fatuhia e Piirou</em></footer>';
+var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 10</div><em>fatuhia e Piirou</em></footer>';
  
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -204,7 +204,7 @@ var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={
  
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
-var API='https://script.google.com/macros/s/AKfycbx0bRLKpMzo55nPGcgv-21ePT1PI81PPpMrymf3m_waXxztlKviBaBj1hEpxPJ_1iAVsg/exec';
+var API='https://script.google.com/macros/s/AKfycbw9LFaA53jaYalg18uRvtmQXHGpH_vOWPpKQ63AVsg8tjb-tzqZQO-aLWWWFBRwPkedXQ/exec';
 function run(fn,arg){
   if(API.indexOf('https://')!==0)return Promise.reject(new Error('Adresse /exec non renseignée dans index.html'));
   return fetch(API,{method:'POST',body:JSON.stringify(arg)}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
