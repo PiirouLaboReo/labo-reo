@@ -47,7 +47,6 @@ nav button:hover{background:#f0f5fa}
 nav button small{display:block;font-weight:normal;color:var(--gris);font-size:.76rem}
 nav button.actif{background:var(--bleu);color:#fff;border-color:var(--bleu);box-shadow:0 2px 6px rgba(31,58,95,.25)}
 nav button.actif small{color:#cfdcea}
-nav button.prof{flex:0 1 150px}
  
 main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .panneau{display:none}.panneau.actif{display:block}
@@ -111,6 +110,10 @@ th{background:#e6edf4;color:var(--bleu)}
   .marque{font-size:1.15rem}
 }
  .barreEnr{position:sticky;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--bord);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0}
+.grand{font-size:1.9rem;font-weight:bold;letter-spacing:5px;color:var(--bleu);font-family:ui-monospace,Menlo,monospace}
+.lien{background:none;border:0;text-decoration:underline;padding:6px 0}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord)}
+.defile{overflow-x:auto}
 @media print{nav,.pied{display:none}}
 </style>
 </head>
@@ -175,7 +178,7 @@ document.title=TITRE;
 // Pour afficher un logo à la place du texte :
 // var MARQUE='<div class="marque"><img src="data:image/png;base64,..." alt="Piirou"></div>';
 var MARQUE='<div class="marque">Piirou</div>';
-var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 8</div><em>fatuhia e Piirou</em></footer>';
+var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 9</div><em>fatuhia e Piirou</em></footer>';
  
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -204,13 +207,12 @@ var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={
 var API='https://script.google.com/macros/s/AKfycbx0bRLKpMzo55nPGcgv-21ePT1PI81PPpMrymf3m_waXxztlKviBaBj1hEpxPJ_1iAVsg/exec';
 function run(fn,arg){
   if(API.indexOf('https://')!==0)return Promise.reject(new Error('Adresse /exec non renseignée dans index.html'));
-  var req=fn==='appelGet'?fetch(API+'?'+new URLSearchParams(arg).toString()):fetch(API,{method:'POST',body:JSON.stringify(arg)});
-  return req.then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
+  return fetch(API,{method:'POST',body:JSON.stringify(arg)}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
     .then(function(j){if(j&&j.erreur)throw new Error(j.erreur);return j});
 }
 function post(o){return run('appelPost',o)}
 function postEtu(o){o.pin=USER.pin;return post(o)}
-function get(p){return run('appelGet',p)}
+function get(p){p.nom=USER.nom;p.prenom=USER.prenom;return postEtu(p)}
 function b64Blob(b64,type){
   var bin=atob(b64),arr=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
@@ -267,7 +269,7 @@ function chargeVideo(b){
   fetchVideo(fid,function(p){m.textContent='Chargement de la vidéo… '+p+' %'}).then(function(v){
     z.innerHTML='';
     var vd=document.createElement('video');vd.controls=true;vd.setAttribute('playsinline','');
-    vd.onerror=function(){z.innerHTML='<p class="msg">⚠ Ce navigateur ne peut pas lire cette vidéo (format de téléphone ?). Prévenez votre professeur.</p>'};
+    vd.onerror=function(){z.innerHTML='<p class="msg">⚠ Ce navigateur ne peut pas lire cette vidéo (format de téléphone ?). Prévenez votre enseignant formateur.</p>'};
     vd.src=v.url;z.appendChild(vd);
   }).catch(function(e){b.disabled=false;m.textContent='⚠ Vidéo indisponible ('+e.message+')'});
 }
@@ -288,7 +290,7 @@ function chargeImages(){
     if(!fid){z.innerHTML='<p class="msg">Image introuvable : '+esc(z.dataset.nom||'')+'</p>';return}
     fetchImage(fid).then(function(u){
       z.innerHTML='';var im=new Image();im.alt='';
-      im.onerror=function(){z.innerHTML='<p class="msg">⚠ Ce navigateur ne peut pas afficher cette image (format HEIC ?). Prévenez votre professeur.</p>'};
+      im.onerror=function(){z.innerHTML='<p class="msg">⚠ Ce navigateur ne peut pas afficher cette image (format HEIC ?). Prévenez votre enseignant formateur.</p>'};
       im.src=u;z.appendChild(im);
     })
       .catch(function(e){z.innerHTML='<p class="msg">⚠ Image indisponible ('+esc(e.message)+')</p>'});
@@ -321,27 +323,42 @@ function syncMaintenant(){
 }
  
 /* ---------- Écran de connexion ---------- */
+function champ(id,lib,type,ac){return '<label>'+lib+'<input id="'+id+'" type="'+(type||'text')+'" autocomplete="'+(ac||'off')+'"'+(type==='password'?' maxlength="30"':'')+'></label>'}
 function ecranConnexion(msg,pre){
-  pre=pre||{};
+  pre=pre||{};var neuf=!!pre.nouveau;PROF=null;
   $('#app').innerHTML='<div class="login">'+MARQUE+'<h1>'+esc(TITRE)+'</h1>'+
-    '<p>Entrez votre nom, votre prénom et votre code personnel.</p>'+
-    '<div id="fLogin"><label>Nom<input id="lNom" autocomplete="family-name"></label>'+
-    '<label>Prénom<input id="lPrenom" autocomplete="given-name"></label>'+
-    '<label>Code personnel (4 à 6 chiffres)<input id="lPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>'+
-    '<label id="lConf" style="display:none">Confirmez votre code<input id="lPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>'+
-    '<button type="button" class="primaire" id="lBtn">Entrer</button></div><p class="msg" id="lMsg">'+esc(msg||'')+'</p></div>'+PIED;
+    '<p>'+(neuf?'<b>Première connexion</b> : saisissez le code de classe, puis choisissez votre mot de passe personnel.':'Entrez votre nom, votre prénom et votre mot de passe.')+'</p>'+
+    champ('lNom','Nom','text','family-name')+champ('lPrenom','Prénom','text','given-name')+
+    (neuf?champ('lClasse','Code de classe')+champ('lPin','Nouveau mot de passe (4 caractères minimum)','password','new-password')+champ('lPin2','Confirmez le mot de passe','password','new-password')
+         :champ('lPin','Mot de passe','password','current-password'))+
+    '<button type="button" class="primaire" id="lBtn">'+(neuf?'Créer mon accès':'Entrer')+'</button><p class="msg" id="lMsg">'+esc(msg||'')+'</p>'+
+    '<div><button type="button" class="lien" id="lBascule">'+(neuf?'← J\'ai déjà un mot de passe':'Première connexion ? Cliquez ici')+'</button></div>'+
+    '<div><button type="button" class="lien" id="lProf">🔒 Espace enseignant formateur</button></div>'+
+    '<p class="msg">Usage réservé aux étudiants inscrits. Reproduction et partage interdits.</p></div>'+PIED;
   $('#lNom').value=pre.nom||'';$('#lPrenom').value=pre.prenom||'';
-  if(pre.nouveau){$('#lConf').style.display='block';$('#lPin').value=pre.pin||''}
-  var valide=function(){
-    var nom=$('#lNom').value.trim(),prenom=$('#lPrenom').value.trim(),pin=$('#lPin').value.trim();
-    var creer=$('#lConf').style.display==='block';
-    if(!nom||!prenom){$('#lMsg').textContent='Veuillez remplir le nom et le prénom.';return}
-    if(!/^\d{4,6}$/.test(pin)){$('#lMsg').textContent='Le code doit contenir 4 à 6 chiffres.';return}
-    if(creer&&pin!==$('#lPin2').value.trim()){$('#lMsg').textContent='Les deux codes ne correspondent pas.';return}
-    connecte({nom:nom,prenom:prenom,pin:pin},creer);
-  };
+  function saisi(){return {nom:$('#lNom').value.trim(),prenom:$('#lPrenom').value.trim()}}
+  function valide(){
+    var u=saisi();u.pin=$('#lPin').value.trim();
+    if(!u.nom||!u.prenom){$('#lMsg').textContent='Veuillez remplir le nom et le prénom.';return}
+    if(u.pin.length<4){$('#lMsg').textContent='Le mot de passe doit contenir au moins 4 caractères.';return}
+    var classe='';
+    if(neuf){
+      classe=$('#lClasse').value.trim();
+      if(!classe){$('#lMsg').textContent='Saisissez le code de classe.';return}
+      if(u.pin!==$('#lPin2').value.trim()){$('#lMsg').textContent='Les deux mots de passe ne correspondent pas.';return}
+    }
+    connecte(u,neuf,classe);
+  }
   $('#lBtn').addEventListener('click',valide);
-  ['#lNom','#lPrenom','#lPin','#lPin2'].forEach(function(s){$(s).addEventListener('keydown',function(ev){if(ev.key==='Enter')valide()})});
+  $$('.login input').forEach(function(i){i.addEventListener('keydown',function(ev){if(ev.key==='Enter')valide()})});
+  $('#lBascule').onclick=function(){var u=saisi();u.nouveau=!neuf;ecranConnexion('',u)};
+  $('#lProf').onclick=ecranProf;
+}
+function ecranProf(){
+  PROF=null;
+  $('#app').innerHTML='<header><div class="entete"><div><h1>Espace enseignant formateur</h1><div class="qui"><a href="#" id="quitter">← Quitter</a></div></div>'+MARQUE+'</div></header><main>'+panneauProf()+'</main>'+PIED;
+  $('#quitter').onclick=function(ev){ev.preventDefault();ecranConnexion()};
+  $('#profMdp').addEventListener('keydown',function(ev){if(ev.key==='Enter')profEntrer()});
 }
 function prepareContenu(c){
   TEXTES=[];CONSIGNES={};
@@ -357,13 +374,13 @@ function prepareContenu(c){
   CONSIGNES.R=(c.rappels&&c.rappels.consigne)||'';
 }
 // Un seul appel au lancement : progression + contenu + liste des audios
-function connecte(u,creer){
+function connecte(u,creer,classe){
   USER=u;S=vide();NOTES_ETU=null;
   $('#lBtn').disabled=true;
   $('#lMsg').textContent='Chargement depuis Google Drive…';
-  post({action:'init',nom:u.nom,prenom:u.prenom,pin:u.pin,creer:!!creer}).then(function(j){
+  post({action:'init',nom:u.nom,prenom:u.prenom,pin:u.pin,creer:!!creer,codeClasse:classe||''}).then(function(j){
     if(j.nouveau){
-      ecranConnexion('Première connexion : confirmez votre code et notez-le bien.',{nom:u.nom,prenom:u.prenom,pin:u.pin,nouveau:true});
+      ecranConnexion('',{nom:u.nom,prenom:u.prenom,nouveau:true});
       return;
     }
     S=Object.assign(vide(),j.etat||{});
@@ -373,31 +390,37 @@ function connecte(u,creer){
     AUDIOS=j.audios||[];
     prepareContenu(j.contenu||{});
     demarre();
-  }).catch(function(e){ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom})});
+  }).catch(function(e){ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
 }
  
 /* ---------- Construction de l'interface ---------- */
 function demarre(){
   var h='<header><div class="entete"><div><h1>'+esc(TITRE)+'</h1><div class="qui">'+esc(USER.prenom+' '+USER.nom)+
-    ' · <a href="#" id="chg">changer d\'étudiant</a> · <span id="etat" class="etat"></span></div></div>'+
+    ' · <a href="#" id="chg">changer d\'étudiant</a> · <a href="#" id="chgMdp">changer mon mot de passe</a> · <span id="etat" class="etat"></span></div></div>'+
     MARQUE+'</div></header>';
   h+='<nav>';
   VOLETS.forEach(function(v){h+='<button data-onglet="'+v+'">'+esc(TITRE_REO[v])+'<small>Volet '+v+' : '+esc(TITRE_VOLET[v])+'</small></button>'});
   h+='<button data-onglet="R">'+esc(NOM_RAPPELS)+'</button>';
-  h+='<button data-onglet="P" class="prof">🔒 Professeur</button></nav>';
+  h+='</nav>';
   if(NOTES_ETU)h+=bandeauNote();
   h+='<main>';
   [1,2,3,5].forEach(function(v){h+='<section class="panneau" id="p'+v+'">'+panneauTextes(v)+'</section>'});
   h+='<section class="panneau" id="p4">'+panneau4()+'</section>';
   h+='<section class="panneau" id="pR">'+panneauRappels()+'</section>';
-  h+='<section class="panneau" id="pP">'+panneauProf()+'</section></main>'+PIED;
+  h+='</main>'+PIED;
   $('#app').innerHTML=h;
   $('#chg').onclick=function(ev){ev.preventDefault();if(cur)arreteEnr();ecranConnexion()};
   majToutes();[1,2,3,5].forEach(majProg);
   liaisonsVolet4();rempliSelect();precharge();chargeImages();
-  $('#profMdp').addEventListener('keydown',function(ev){if(ev.key==='Enter')profEntrer()});
-  montreOnglet(S.onglet||'1');
+  $('#chgMdp').onclick=function(ev){ev.preventDefault();changeMdp()};
+  montreOnglet(S.onglet&&S.onglet!=='P'?S.onglet:'1');
   setEtat('✔ Progression chargée','ok');
+}
+function changeMdp(){
+  var n=prompt('Nouveau mot de passe (4 à 30 caractères) :');if(n===null)return;n=n.trim();
+  if(n.length<4||n.length>30){alert('Le mot de passe doit contenir 4 à 30 caractères.');return}
+  if((prompt('Confirmez le nouveau mot de passe :')||'').trim()!==n){alert('Les deux saisies ne correspondent pas.');return}
+  postEtu({action:'change_mdp',nom:USER.nom,prenom:USER.prenom,nouveau:n}).then(function(){USER.pin=n;alert('Mot de passe modifié.')}).catch(function(e){alert(e.message)});
 }
 function bandeauNote(){
   var n=NOTES_ETU,h='<div class="note"><b>Vos notes :</b> ';
@@ -431,10 +454,10 @@ function panneauTextes(v){
       qs.forEach(function(q,i){
         h+='<label class="q">'+(q?riche(q):'Votre réponse')+'<textarea class="rep" data-q="'+i+'">'+esc(rep[i]||'')+'</textarea></label>';
       });
-      h+='<div class="ctl"><button class="primaire" data-a="send-rep">Envoyer à mon professeur</button><span class="msg"></span></div></div>';
+      h+='<div class="ctl"><button class="primaire" data-a="send-rep">Envoyer à mon enseignant formateur</button><span class="msg"></span></div></div>';
     }else{
       h+='<div class="barreEnr"><div class="ctl" style="margin:0"><button data-a="rec">● Enregistrer</button><button data-a="stop">■ Arrêter</button><span class="timer"></span>'+
-      '<button class="primaire" data-a="send">Envoyer à mon professeur</button><span class="msg"></span></div></div>';
+      '<button class="primaire" data-a="send">Envoyer à mon enseignant formateur</button><span class="msg"></span></div></div>';
       h+='<audio controls hidden></audio>'+
         '<div class="retour">'+htmlRetour(t.id)+'</div></div>';
     }
@@ -449,7 +472,7 @@ function dateEnvoi(id){
 function htmlRetour(id){
   var r=RETOURS[id],h='',env=dateEnvoi(id),audio=!!texteDe(id);
   if(r){
-    h+='<div class="note" style="margin:8px 0"><b>Note du professeur : '+esc(r.note)+' %</b> <span class="msg">('+dateCourte(r.date)+')</span>';
+    h+='<div class="note" style="margin:8px 0"><b>Note de l\'enseignant formateur : '+esc(r.note)+'/20</b> <span class="msg">('+dateCourte(r.date)+')</span>';
     if(env>r.date)h+='<div class="msg">Cette note porte sur un envoi précédent.</div>';
     if(r.comm)h+='<div>'+esc(r.comm).replace(/\n/g,'<br>')+'</div>';
     if(audio){
@@ -458,9 +481,9 @@ function htmlRetour(id){
     }
     if(r.ouvert)h+='<div class="ctl"><button class="primaire" data-a="correction">'+(audio?'🔊 Écouter le corrigé':'📄 Voir le corrigé')+'</button></div>'+
       (audio?'<audio controls hidden class="audCorr"></audio>':'<div class="trans txtCorr" hidden></div>');
-    else h+='<div>🔒 Corrigé pas encore ouvert par votre professeur.</div>';
+    else h+='<div>🔒 Corrigé pas encore ouvert par votre enseignant formateur.</div>';
     h+='<div class="msg msgRetour"></div></div>';
-  }else if(env)h+='<p class="msg">🔒 Corrigé disponible quand votre professeur l\'aura ouvert.</p>';
+  }else if(env)h+='<p class="msg">🔒 Corrigé disponible quand votre enseignant formateur l\'aura ouvert.</p>';
   if(env)h+='<div class="ctl"><button data-a="maj-retours">↻ Voir les retours</button></div>';
   return h;
 }
@@ -504,7 +527,7 @@ function blocRetour(i,e){
     h+='</div>';
   }
   h+='<label>Commentaire<textarea class="rComm" style="min-height:70px">'+esc(r?r.comm:'')+'</textarea></label>'+
-    '<div class="ctl"><label>Note (%) <input class="rNote" type="number" min="0" max="100" step="1" value="'+esc(r?r.note:'')+'"></label>'+
+    '<div class="ctl"><label>Note /20 <input class="rNote" type="number" min="0" max="20" step="0.5" value="'+esc(r?r.note:'')+'"></label>'+
     '<button class="primaire" data-a="p-valider">Enregistrer la note</button>'+
     '<button data-a="p-corrige">'+libelleCorrige(r&&r.ouvert)+'</button><span class="msg rMsg">'+(r&&r.ouvert?'🔓 Corrigé ouvert':'')+'</span></div></div>';
   return h;
@@ -525,7 +548,7 @@ function actionRetourProf(a,b){
   else if(a==='p-valider'||a==='p-corrige'){
     var ouvert=a==='p-corrige'?!z.dataset.ouvert:!!z.dataset.ouvert;
     var note=$('.rNote',z).value;
-    if(note===''||note<0||note>100){m.textContent='Indiquez d\'abord une note entre 0 et 100 %.';return}
+    if(note===''||+note<0||+note>20){m.textContent='Indiquez d\'abord une note entre 0 et 20.';return}
     var reperes=$$('.repere',z).map(function(l){return {t:+l.dataset.t,txt:$('.rTxt',l).value}});
     m.textContent='Enregistrement…';
     post({action:'prof_retour',mdp:PROF.mdp,nom:et.nom,prenom:et.prenom,exId:z.dataset.ex,fid:z.dataset.fid,note:note,comm:$('.rComm',z).value,reperes:reperes,ouvert:ouvert}).then(function(j){
@@ -645,7 +668,7 @@ function panneau4(){
     '<div id="editeur4"><audio controls id="aud"></audio>'+
     '<textarea id="zoneTrans" placeholder="Écrivez ici ce que vous entendez…"></textarea>'+
     '<label><input type="checkbox" id="chkFini"> J\'ai terminé cette transcription</label>'+
-    '<div class="ctl"><button class="primaire" data-a="send-trans" id="btnSendTrans">Envoyer ma transcription à mon professeur</button><span class="msg" id="msgSend"></span></div></div>'+
+    '<div class="ctl"><button class="primaire" data-a="send-trans" id="btnSendTrans">Envoyer ma transcription à mon enseignant formateur</button><span class="msg" id="msgSend"></span></div></div>'+
     '<div class="zr4"><div class="retour"></div></div>';
 }
 function liaisonsVolet4(){
@@ -747,18 +770,73 @@ function panneauRappels(){
  
 /* ---------- Espace Professeur ---------- */
 function panneauProf(){
-  return '<div class="consigne">Espace réservé au professeur.</div>'+
-    '<div id="profLogin"><label>Mot de passe <input type="password" id="profMdp"></label> '+
+  return '<div id="profLogin"><label>Mot de passe enseignant <input type="password" id="profMdp"></label> '+
     '<button class="primaire" data-a="prof-entrer">Entrer</button> <span class="msg" id="profMsg"></span></div>'+
     '<div id="profZone"></div>';
 }
+var VUE='inscrits';
+function profCharge(mdp){
+  return post({action:'prof_liste',mdp:mdp}).then(function(r){
+    PROF={mdp:mdp,etudiants:r.etudiants||[],corriges:r.corriges||{},dispo:r.dispo||[],inscrits:r.inscrits||[],code:r.codeClasse||''};
+    AUDIOS_PROF=r.audios||[];prepareContenu(r.contenu||{});
+  });
+}
 function profEntrer(){
-  var m=$('#profMsg');
-  var mdp=$('#profMdp').value;m.textContent='Chargement…';
-  post({action:'prof_liste',mdp:mdp}).then(function(r){
-    PROF={mdp:mdp,etudiants:r.etudiants||[],corriges:r.corriges||{},dispo:r.dispo||[]};AUDIOS_PROF=AUDIOS;
-    m.textContent='';$('#profLogin').hidden=true;profListe();
-  }).catch(function(e){m.textContent='⚠ '+e.message});
+  var m=$('#profMsg');m.textContent='Chargement…';
+  profCharge($('#profMdp').value).then(function(){m.textContent='';$('#profLogin').hidden=true;VUE='inscrits';profAccueil()}).catch(function(e){m.textContent='⚠ '+e.message});
+}
+function profAccueil(){if(VUE==='suivi')profListe();else profInscrits()}
+function enTeteProf(){
+  function b(v,t){return '<button data-a="prof-vue" data-v="'+v+'"'+(VUE===v?' class="primaire"':'')+'>'+t+'</button>'}
+  return '<div class="card"><h3>🔑 Code de classe</h3><div class="grand">'+esc(PROF.code)+'</div>'+
+    '<div class="ctl"><button class="primaire" data-a="prof-copier">📋 Copier le message d\'invitation</button><button data-a="prof-code">↻ Nouveau code</button><span class="msg" id="codeMsg"></span></div></div>'+
+    '<div class="ctl">'+b('inscrits','👥 Inscrits ('+PROF.inscrits.length+')')+b('suivi','📝 Suivi et notes')+'<button data-a="prof-refresh">↻ Actualiser</button></div>';
+}
+function profInscrits(){
+  var l=PROF.inscrits.slice().sort(function(a,b){return (a.nom+' '+a.prenom).localeCompare(b.nom+' '+b.prenom,'fr')});
+  var h=enTeteProf()+'<div class="card"><h3>➕ Ajouter un étudiant</h3><div class="ctl"><input id="iNom" placeholder="Nom"><input id="iPrenom" placeholder="Prénom"><button class="primaire" data-a="prof-ajout">Ajouter</button></div>'+
+    '<details><summary>Ajouter plusieurs étudiants d\'un coup</summary><textarea id="iListe" style="min-height:110px" placeholder="Un étudiant par ligne : NOM ; Prénom"></textarea><div class="ctl"><button data-a="prof-ajouts">Ajouter la liste</button></div></details><div class="msg" id="iMsg"></div></div>'+
+    '<div class="card"><h3>Liste des inscrits</h3><input id="iCherche" placeholder="🔍 Rechercher un nom" style="width:100%">';
+  if(!l.length)h+='<p class="msg">Aucun inscrit pour le moment.</p>';
+  l.forEach(function(x){
+    h+='<div class="ligne"><span><b>'+esc(x.nom)+'</b> '+esc(x.prenom)+'<br><span class="msg">'+(x.compte?'✔ accès créé':'○ pas encore connecté')+'</span></span>'+
+      '<span>'+(x.compte?'<button data-a="prof-mdp" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'" title="Réinitialiser le mot de passe">🔑</button> ':'')+
+      '<button data-a="prof-retirer" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'">✕ Retirer</button></span></div>';
+  });
+  $('#profZone').innerHTML=h+'</div>';
+  $('#iCherche').addEventListener('input',function(){var q=norm(this.value);$$('.ligne').forEach(function(z){z.style.display=norm(z.firstChild.textContent).indexOf(q)>-1?'':'none'})});
+}
+function profAjoute(liste){
+  var m=$('#iMsg');
+  if(!liste.length||liste.some(function(x){return !x.nom||!x.prenom})){m.textContent='Chaque étudiant doit avoir un nom et un prénom.';return}
+  m.textContent='Ajout en cours…';
+  post({action:'prof_inscrire',mdp:PROF.mdp,eleves:liste}).then(function(j){PROF.inscrits=j.inscrits;profInscrits();$('#iMsg').textContent='✔ '+j.ajoutes+' étudiant(s) ajouté(s)'}).catch(function(e){m.textContent='⚠ '+e.message});
+}
+function lisListe(t){
+  return t.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+    var p=l.split(/[;,\t]/);if(p.length<2){var m=l.split(/\s+/);p=[m.shift(),m.join(' ')]}
+    return {nom:p[0].trim(),prenom:p[1].trim()};
+  });
+}
+function actionInscrits(a,b){
+  var d=b.dataset;
+  if(a==='prof-vue'){VUE=d.v;profAccueil()}
+  else if(a==='prof-ajout')profAjoute([{nom:$('#iNom').value.trim(),prenom:$('#iPrenom').value.trim()}]);
+  else if(a==='prof-ajouts')profAjoute(lisListe($('#iListe').value));
+  else if(a==='prof-retirer'){
+    if(!confirm('Retirer '+d.prenom+' '+d.nom+' de la liste ? Son accès est bloqué, ses travaux sont conservés.'))return;
+    post({action:'prof_desinscrire',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(j){PROF.inscrits=j.inscrits;profInscrits()}).catch(function(e){alert(e.message)});
+  }else if(a==='prof-mdp'){
+    if(!confirm('Réinitialiser le mot de passe de '+d.prenom+' '+d.nom+' ? Il en choisira un nouveau avec le code de classe.'))return;
+    post({action:'prof_reset',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
+  }else if(a==='prof-code'){
+    if(!confirm('Créer un nouveau code de classe ? L\'ancien ne fonctionnera plus pour les premières connexions.'))return;
+    post({action:'prof_code',mdp:PROF.mdp}).then(function(j){PROF.code=j.codeClasse;profAccueil()}).catch(function(e){alert(e.message)});
+  }else if(a==='prof-copier'){
+    var t=TITRE+'\n'+location.origin+location.pathname+'\nCode de classe : '+PROF.code+'\nCliquez sur « Première connexion », puis choisissez votre mot de passe.';
+    var ko=function(){prompt('Copiez ce message :',t)};
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('#codeMsg').textContent='✔ Message copié'},ko);else ko();
+  }
 }
 function compte(et){
   var r={1:0,2:0,3:0,5:0},vus={};
@@ -779,7 +857,7 @@ function moyenne(n){
 }
 function profListe(){
   var l=PROF.etudiants.slice().sort(function(a,b){return (a.nom+a.prenom).localeCompare(b.nom+b.prenom)});
-  var h='<div class="ctl"><b>'+l.length+' étudiant(s)</b><button data-a="prof-csv">Exporter les notes (CSV)</button><button data-a="prof-refresh">↻ Actualiser</button></div>';
+  var h=enTeteProf()+'<div class="ctl"><b>'+l.length+' étudiant(s)</b><button data-a="prof-csv">Exporter les notes (CSV)</button></div><div class="defile">';
   h+='<table><tr><th>Étudiant</th><th>V1</th><th>V2</th><th>V3</th><th>V4</th><th>V5</th><th>Dernière activité</th><th>Moyenne</th><th></th></tr>';
   l.forEach(function(et){
     var c=compte(et),n=et.notes||{};
@@ -790,7 +868,7 @@ function profListe(){
       '<td>'+(et.maj?dateCourte(et.maj):'—')+'</td><td>'+(moyenne(n)===''?'—':moyenne(n)+'/20')+'</td>'+
       '<td><button data-a="prof-detail" data-i="'+PROF.etudiants.indexOf(et)+'">Ouvrir</button></td></tr>';
   });
-  $('#profZone').innerHTML=h+'</table>';
+  $('#profZone').innerHTML=h+'</table></div>';
 }
 function profDetail(i){
   var et=PROF.etudiants[i],n=et.notes||{};
@@ -828,7 +906,7 @@ function profDetail(i){
     h+='<label>Volet '+v+' — '+esc(TITRE_VOLET[v])+'<input type="number" min="0" max="20" step="0.5" id="n'+v+'" value="'+esc(n['v'+v]==null?'':n['v'+v])+'"></label>';
   });
   h+='</div><label>Commentaire pour l\'étudiant<textarea id="nComm" style="min-height:80px">'+esc(n.comm||'')+'</textarea></label>'+
-    '<div class="ctl"><button class="primaire" data-a="prof-note" data-i="'+i+'">Enregistrer les notes</button><button data-a="prof-reset" data-i="'+i+'">Réinitialiser son code</button><button data-a="prof-suppr" data-i="'+i+'" style="color:var(--err);border-color:var(--err)">🗑 Supprimer l\'étudiant</button><span class="msg" id="noteMsg"></span></div>';
+    '<div class="ctl"><button class="primaire" data-a="prof-note" data-i="'+i+'">Enregistrer les notes</button><button data-a="prof-reset" data-i="'+i+'">Réinitialiser son mot de passe</button><button data-a="prof-suppr" data-i="'+i+'" style="color:var(--err);border-color:var(--err)">🗑 Supprimer l\'étudiant</button><span class="msg" id="noteMsg"></span></div>';
   $('#profZone').innerHTML=h;
 }
 function profNote(i){
@@ -841,9 +919,9 @@ function profNote(i){
 }
 function profReset(i){
   var et=PROF.etudiants[i];
-  if(!confirm('Réinitialiser le code de '+et.prenom+' '+et.nom+' ? Il en choisira un nouveau à sa prochaine connexion.'))return;
+  if(!confirm('Réinitialiser le mot de passe de '+et.prenom+' '+et.nom+' ? Il en choisira un nouveau à sa prochaine connexion.'))return;
   post({action:'prof_reset',mdp:PROF.mdp,nom:et.nom,prenom:et.prenom})
-    .then(function(){$('#noteMsg').textContent='✔ Code réinitialisé'})
+    .then(function(){$('#noteMsg').textContent='✔ Mot de passe réinitialisé'})
     .catch(function(e){$('#noteMsg').textContent='⚠ '+e.message});
 }
 function profSupprime(i){
@@ -852,7 +930,7 @@ function profSupprime(i){
   if(r!=='SUPPRIMER')return;
   $('#noteMsg').textContent='Suppression…';
   post({action:'prof_supprime',mdp:PROF.mdp,nom:et.nom,prenom:et.prenom})
-    .then(function(){PROF.etudiants.splice(PROF.etudiants.indexOf(et),1);profListe();alert('Étudiant supprimé.')})
+    .then(function(){return profCharge(PROF.mdp)}).then(function(){profListe();alert('Étudiant supprimé.')})
     .catch(function(e){var m=$('#noteMsg');if(m)m.textContent='⚠ '+e.message;else alert(e.message)});
 }
 function profPlay(fid){
@@ -892,6 +970,7 @@ document.addEventListener('click',function(ev){
   else if(a==='next')navAudio(1);
   else if(a==='refresh')chargeListeAudios();
   else if(a==='prof-entrer')profEntrer();
+  else if(/^prof-(vue|ajouts?|retirer|mdp|code|copier)$/.test(a))actionInscrits(a,b);
   else if(a==='prof-detail')profDetail(+b.dataset.i);
   else if(a==='prof-retour')profListe();
   else if(a==='prof-note')profNote(+b.dataset.i);
@@ -905,9 +984,7 @@ document.addEventListener('click',function(ev){
   else if(a==='correction')ecouteRetour(id,'correction','audCorr');
   else if(a.indexOf('p-')===0)actionRetourProf(a,b);
   else if(a==='prof-suppr')profSupprime(+b.dataset.i);
-  else if(a==='prof-refresh'){
-    post({action:'prof_liste',mdp:PROF.mdp}).then(function(j){PROF.etudiants=j.etudiants||[];PROF.corriges=j.corriges||{};PROF.dispo=j.dispo||[];profListe()}).catch(function(e){alert(e.message)});
-  }
+  else if(a==='prof-refresh')profCharge(PROF.mdp).then(profAccueil).catch(function(e){alert(e.message)});
 });
  
 /* ---------- Démarrage ---------- */
