@@ -1066,7 +1066,17 @@ document.addEventListener('click',function(ev){
 });
  
 /* ---------- Démarrage ---------- */
+var DEV=location.search.indexOf('dev')>-1;
 ecranConnexion();
+document.addEventListener('click',function(ev){
+  if(DEV&&ev.target.id==='lBtn'){
+    try{localStorage.setItem('laboreo_dev',JSON.stringify({n:$('#lNom').value.trim(),p:$('#lPrenom').value.trim(),m:$('#lPin').value.trim()}))}catch(e){}
+  }
+},true);
+if(DEV){
+  var m=null;try{m=JSON.parse(localStorage.getItem('laboreo_dev')||'null')}catch(e){}
+  if(m&&m.n&&m.p&&m.m){$('#lNom').value=m.n;$('#lPrenom').value=m.p;$('#lPin').value=m.m;$('#lBtn').click()}
+};
 })();
 </script>
 </body>
