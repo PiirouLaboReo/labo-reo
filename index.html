@@ -3,636 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laboratoire de Reo Māòhi — Galerie d'apparences</title>
+<title>Laboratoire de Reo Māòhi</title>
 <meta property="og:title" content="Laboratoire de Reo Māòhi">
 <meta property="og:description" content="Exercices de Reo Māòhi en ligne">
 <meta property="og:url" content="https://piiroulaboreo.github.io/labo-reo/">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<!-- =========================================================
-     STYLES COMMUNS DE BASE (STRUCTURE & DISPOSITION)
-     ========================================================= -->
-<style id="base-layout">
+<!-- Thème : Original -->
+<style data-t="original" media="not all">
+:root{
+  --bleu:#1f3a5f;      
+  --bleu2:#4a7fa7;     
+  --fond:#f3f6f9;      
+  --texte:#1f2933;
+  --gris:#637381;
+  --bord:#d5dee8;
+  --ok:#2f7d5b;        
+  --err:#a8483f;       
+  --sable:#f7f3e8;     
+  --or:#b8975a;        
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  line-height:1.6;
-  padding-bottom:74px;
-  transition:background .25s ease, color .25s ease;
-}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--fond);color:var(--texte);line-height:1.6}
 #app{flex:1;display:flex;flex-direction:column}
-header{padding:14px 22px;transition:all .25s ease}
+h1,h3,.txt,summary{font-family:Georgia,"Times New Roman",serif}
+ 
+header{background:linear-gradient(135deg,#16304f,var(--bleu));color:#fff;padding:14px 22px;border-bottom:3px solid var(--or)}
 .entete{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
 header h1{margin:0;font-size:1.3rem;font-weight:600;letter-spacing:.3px}
-.qui{font-size:.88rem;opacity:.92;margin-top:4px}
-.qui a{text-decoration:underline;text-underline-offset:2px}
-.etat{font-size:.82rem;font-weight:500}
-.marque{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:700;letter-spacing:1px;white-space:nowrap}
-
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;transition:all .25s ease}
-nav button{
-  flex:1 1 120px;
-  padding:9px 8px;
-  font:inherit;
-  font-weight:600;
-  cursor:pointer;
-  border-radius:10px;
-  transition:all .18s ease;
-  text-align:center;
-}
-nav button small{display:block;font-weight:400;font-size:.76rem;margin-top:2px}
-
+.qui{font-size:.88rem;opacity:.92;margin-top:2px}
+.qui a{color:#dbe8f5}
+.etat{font-size:.82rem}
+.etat.ok{color:#bfe6d2}.etat.err{color:#f5cfca}
+.marque{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.35rem;font-weight:bold;letter-spacing:1px;color:#fff;white-space:nowrap}
+.marque img{height:38px;width:auto;display:block}
+ 
+nav{display:flex;flex-wrap:wrap;gap:6px;background:#e6edf4;padding:10px 14px;border-bottom:1px solid var(--bord)}
+nav button{flex:1 1 120px;border:1px solid var(--bord);background:#fff;padding:9px 6px;font:inherit;font-weight:600;cursor:pointer;border-radius:8px;color:var(--bleu);transition:background .15s,box-shadow .15s}
+nav button:hover{background:#f0f5fa}
+nav button small{display:block;font-weight:normal;color:var(--gris);font-size:.76rem}
+nav button.actif{background:var(--bleu);color:#fff;border-color:var(--bleu);box-shadow:0 2px 6px rgba(31,58,95,.25)}
+nav button.actif small{color:#cfdcea}
+ 
 main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .panneau{display:none}.panneau.actif{display:block}
-.consigne{padding:11px 15px;margin-bottom:14px;border-radius:8px;transition:all .25s ease}
+.consigne{background:var(--sable);border-left:4px solid var(--or);padding:10px 14px;margin-bottom:14px;border-radius:6px}
 .consigne:empty{display:none}
-.prog{margin:6px 0 16px;font-size:.88rem}
-.barre{height:8px;border-radius:999px;overflow:hidden;margin-top:6px}
-.barre i{display:block;height:100%;width:0;transition:width .3s;border-radius:999px}
-
-.card{border-radius:14px;padding:16px;margin-bottom:16px;transition:all .25s ease}
-.card h3{margin:0 0 10px;font-size:1.08rem}
-.badge{font-size:.8rem;font-weight:500;margin-left:8px}
-.txt{font-size:1.15rem;line-height:1.75;padding:12px 14px;border-radius:10px;margin-bottom:10px;transition:all .25s ease}
+.prog{margin:6px 0 16px;font-size:.88rem;color:var(--gris)}
+.barre{height:7px;background:#dde6ee;border-radius:5px;overflow:hidden;margin-top:5px}
+.barre i{display:block;height:100%;background:var(--bleu2);width:0;transition:width .3s}
+ 
+.card{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(31,58,95,.06)}
+.card.fait{border-color:var(--ok);border-left:4px solid var(--ok)}
+.card h3{margin:0 0 10px;font-size:1.08rem;color:var(--bleu)}
+.badge{font-size:.8rem;color:var(--ok);font-weight:normal;margin-left:6px;font-family:system-ui,sans-serif}
+.txt{font-size:1.18rem;line-height:1.75;background:#f8fafc;padding:12px 14px;border-radius:8px;margin-bottom:10px;border:1px solid #e8eef4}
+#p2 .txt{text-align:justify;hyphens:auto}
+.vid video{max-width:100%;border-radius:8px;margin-bottom:10px;display:block}
+.oral{border:1px dashed var(--bleu2);border-radius:10px;padding:10px 14px;margin:12px 0;background:#f8fbfd}
+.img img{max-width:100%;border-radius:8px;margin-bottom:10px;display:block}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
-
-button{
-  font:inherit;
-  padding:7px 14px;
-  border-radius:9px;
-  cursor:pointer;
-  transition:all .15s ease;
-}
-button:disabled{opacity:.42;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
-  outline:3px solid rgba(74,127,167,.45);
-  outline-offset:2px;
-}
-.timer{font-weight:bold}
-.msg{font-size:.9rem}
-audio{width:100%;margin:6px 0;border-radius:8px}
-input{font:inherit;padding:9px 11px;border-radius:9px;width:100%}
-
-details.fiche{border-radius:12px;margin-bottom:10px;padding:11px 14px;transition:all .25s ease}
-details.fiche summary{cursor:pointer;font-weight:600}
+button{font:inherit;padding:7px 14px;border:1px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:#eef3f8}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primaire{background:var(--bleu);color:#fff}
+button.primaire:hover:not(:disabled){background:#2a4d7a}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(74,127,167,.45);outline-offset:1px}
+.timer{color:var(--err);font-weight:bold}
+.msg{font-size:.9rem;color:var(--gris)}
+audio{width:100%;margin:6px 0}
+textarea{width:100%;min-height:220px;font:inherit;font-size:1.05rem;padding:12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+textarea.rep{min-height:90px}
+label.q{display:block;margin:12px 0}
+select,input{font:inherit;padding:8px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+details.fiche{background:#fff;border:1px solid var(--bord);border-radius:10px;margin-bottom:10px;padding:10px 14px}
+details.fiche summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
 details.fiche[open] summary{margin-bottom:8px}
-
-.login{
-  width:calc(100% - 28px);
-  max-width:410px;
-  margin:54px auto 24px;
-  padding:28px;
-  border-radius:16px;
-  transition:all .25s ease;
-}
-.login h1{font-size:1.4rem;margin:0 0 6px}
-.login .marque{font-size:1.05rem;margin-bottom:14px}
-.login label{display:block;margin:11px 0;font-weight:500}
-.login label input{margin-top:4px}
-.login .primaire{width:100%;margin-top:8px;padding:10px 14px;font-weight:600}
-
-table{width:100%;border-collapse:collapse;font-size:.93rem;border-radius:10px;overflow:hidden}
-th,td{padding:7px 9px;text-align:center}
-
-.pied{text-align:center;padding:16px 14px;font-size:.85rem;margin-top:24px;transition:all .25s ease}
-.pied em{display:block;margin-top:3px;letter-spacing:.5px}
-
+ 
+.login{width:calc(100% - 28px);max-width:400px;margin:48px auto;background:#fff;padding:28px;border-radius:14px;border:1px solid var(--bord);box-shadow:0 6px 24px rgba(31,58,95,.10);border-top:4px solid var(--bleu)}
+.login h1{color:var(--bleu);font-size:1.4rem;margin:0 0 6px}
+.login .marque{color:var(--or);font-size:1rem;margin-bottom:14px}
+.login label,#profLogin label{display:block;margin:10px 0}
+.login input{width:100%}
+ 
+table{width:100%;border-collapse:collapse;background:#fff;font-size:.93rem;border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--bord);padding:7px 9px;text-align:left}
+th{background:#e6edf4;color:var(--bleu)}
+.note{background:#eaf4ee;border:1px solid #a9d1ba;padding:8px 12px;border-radius:8px;margin:10px 14px}
+.trans{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--bord);padding:8px;border-radius:8px;margin:4px 0 12px}
+.grille{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.grille label{flex:1 1 110px}.grille input{width:100%}
+ 
+.pied{background:#16304f;color:#cfdcea;text-align:center;padding:16px 14px;font-size:.85rem;border-top:3px solid var(--or);margin-top:24px}
+.pied em{display:block;margin-top:3px;font-family:Georgia,serif;color:#e6d3a8;letter-spacing:.5px}
+ 
 @media (max-width:560px){
   .entete{flex-direction:column;align-items:flex-start;gap:8px}
   .marque{font-size:1.15rem}
 }
-
-.barreEnr{padding:8px 0;margin:0}
-.lien{background:none !important;border:0 !important;text-decoration:underline;padding:6px 0;box-shadow:none !important}
+.barreEnr{position:sticky;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--bord);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0}
+.grand{font-size:1.9rem;font-weight:bold;letter-spacing:5px;color:var(--bleu);font-family:ui-monospace,Menlo,monospace}
+.lien{background:none;border:0;text-decoration:underline;padding:6px 0}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord)}
 .defile{overflow-x:auto}
-.son{
-  display:inline-flex;align-items:center;gap:5px;min-height:38px;min-width:44px;
-  justify-content:center;padding:3px 11px;margin:0 2px;border-radius:999px;
-  font-size:1.05em;line-height:1.2;vertical-align:baseline;
-}
-.son .ico{font-size:.78em;opacity:.75}
-.grilleSons{table-layout:fixed;text-align:center;font-size:.95rem;margin:6px 0}
+.son{display:inline-flex;align-items:center;gap:5px;min-height:36px;min-width:44px;justify-content:center;padding:2px 11px;margin:0 2px;border-radius:999px;font-family:Georgia,"Times New Roman",serif;font-size:1.05em;line-height:1.2;vertical-align:baseline}
+.son .ico{font-size:.78em;opacity:.7}
+.son.joue{background:var(--bleu);color:#fff}
+.son.charge{opacity:.6;cursor:progress}
+.son.indispo{opacity:.45;border-style:dashed}
+.son:disabled{border-style:dashed;cursor:not-allowed}
+.grilleSons{table-layout:fixed;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;margin:6px 0}
 .grilleSons th{font-size:.85rem;padding:6px 3px}
 .grilleSons td{padding:5px 3px}
 .grilleSons .son{width:100%;min-height:44px;margin:0;padding:2px 4px;font-size:1.15em}
-
-/* Barre flottante de basculement de vue en haut à droite */
-#vueSwitch{
-  position:fixed;
-  top:10px;
-  right:10px;
-  z-index:9998;
-  display:flex;
-  gap:6px;
-  background:rgba(20,22,26,.82);
-  backdrop-filter:blur(10px);
-  padding:5px;
-  border-radius:12px;
-  box-shadow:0 4px 16px rgba(0,0,0,.25);
-}
-#vueSwitch button{
-  border:0;
-  background:transparent;
-  color:#e8eaee;
-  font:500 12.5px/1 system-ui,sans-serif;
-  padding:7px 11px;
-  border-radius:8px;
-}
-#vueSwitch button.actifVue{
-  background:#fff;
-  color:#14161a;
-  font-weight:600;
-}
-
-/* Galerie flottante des thèmes en bas */
-#galerie{
-  position:fixed;
-  left:50%;
-  bottom:12px;
-  transform:translateX(-50%);
-  z-index:9999;
-  display:flex;
-  gap:4px;
-  flex-wrap:wrap;
-  justify-content:center;
-  max-width:calc(100% - 16px);
-  max-height:42vh;
-  overflow:auto;
-  padding:6px;
-  background:rgba(20,22,26,.9);
-  backdrop-filter:blur(12px);
-  border-radius:16px;
-  box-shadow:0 8px 30px rgba(0,0,0,.38);
-  font:500 12.5px/1 system-ui,sans-serif;
-}
-#galerie .sw{
-  color:#e8eaee;
-  padding:8px 11px;
-  border-radius:11px;
-  cursor:pointer;
-  white-space:nowrap;
-  user-select:none;
-  transition:background .15s, color .15s;
-}
-#galerie .sw:hover{background:rgba(255,255,255,.14)}
-#galerie .sw.on{background:#fff;color:#14161a;font-weight:600}
+@media print{nav,.pied{display:none}}
 </style>
 
-<!-- =========================================================
-     1. THÈME : ORIGINAL
-     ========================================================= -->
-<style data-t="original" media="not all">
-:root{
-  --bleu:#1f3a5f;--bleu2:#4a7fa7;--fond:#f3f6f9;--texte:#1f2933;
-  --gris:#637381;--bord:#d5dee8;--ok:#2f7d5b;--err:#a8483f;
-  --sable:#f7f3e8;--or:#b8975a;
-}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--texte)}
-h1,h3,.txt,summary,.marque,.pied em,.son{font-family:Georgia,"Times New Roman",serif}
-header{background:linear-gradient(135deg,#16304f,var(--bleu));color:#fff;border-bottom:3px solid var(--or)}
-.qui a{color:#dbe8f5}.etat.ok{color:#bfe6d2}.marque{color:#fff}
-nav{background:#e6edf4;border-bottom:1px solid var(--bord)}
-nav button{border:1px solid var(--bord);background:#fff;color:var(--bleu)}
-nav button:hover{background:#f0f5fa}
-nav button small{color:var(--gris)}
-nav button.actif{background:var(--bleu);color:#fff;border-color:var(--bleu);box-shadow:0 2px 6px rgba(31,58,95,.25)}
-nav button.actif small{color:#cfdcea}
-.consigne{background:var(--sable);border-left:4px solid var(--or)}
-.prog,.msg{color:var(--gris)}
-.barre{background:#dde6ee}.barre i{background:var(--bleu2)}
-.card{background:#fff;border:1px solid var(--bord);box-shadow:0 1px 3px rgba(31,58,95,.06)}
-.card.fait{border-color:var(--ok);border-left:4px solid var(--ok)}
-.card h3,.login h1{color:var(--bleu)}.badge{color:var(--ok)}
-.txt{background:#f8fafc;border:1px solid #e8eef4}
-button{border:1px solid var(--bleu);background:#fff;color:var(--bleu)}
-button:hover:not(:disabled){background:#eef3f8}
-button.primaire{background:var(--bleu);color:#fff}
-button.primaire:hover:not(:disabled){background:#2a4d7a}
-input{border:1px solid var(--bord);background:#fff;color:var(--texte)}
-details.fiche{background:#fff;border:1px solid var(--bord)}
-details.fiche summary{color:var(--bleu)}
-.login{background:#fff;border:1px solid var(--bord);box-shadow:0 6px 24px rgba(31,58,95,.10);border-top:4px solid var(--bleu)}
-.login .marque{color:var(--or)}
-th,td{border:1px solid var(--bord)}th{background:#e6edf4;color:var(--bleu)}
-.son.joue{background:var(--bleu);color:#fff}
-.pied{background:#16304f;color:#cfdcea;border-top:3px solid var(--or)}.pied em{color:#e6d3a8}
-</style>
-
-<!-- =========================================================
-     2. THÈME : ICY MINT (VERRE CLAIR GLACIER)
-     ========================================================= -->
+<!-- Tous les styles de thèmes intégrés -->
 <style data-t="icy-mint" media="not all">
-:root{
-  --charbon:#18191B;--doux:#516275;--verre:rgba(255,255,255,.68);
-  --verre2:rgba(255,255,255,.88);--filet:rgba(255,255,255,.95);
-  --trait:rgba(24,25,27,.11);--teal:#0e7f8a;--teal2:#1d63a6;
-  --ok:#17744e;--sable:#d9a441;--ombre:0 10px 30px rgba(20,55,80,.10);
-}
-body{
-  font-family:"Lexend",system-ui,sans-serif;
-  background:radial-gradient(circle at 15% 15%,#d4f3ee 0%,transparent 48%),
-             radial-gradient(circle at 85% 20%,#d7e7fb 0%,transparent 52%),
-             linear-gradient(160deg,#e9f4f5 0%,#e5eef8 100%);
-  color:var(--charbon);
-}
-header{background:rgba(255,255,255,.62);backdrop-filter:blur(18px);border-bottom:1px solid var(--filet);color:var(--charbon)}
-.qui a{color:var(--teal2)}.etat.ok{color:var(--ok)}.marque{color:var(--teal)}
-nav{background:rgba(255,255,255,.45);backdrop-filter:blur(14px);border-bottom:1px solid var(--trait)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--charbon);backdrop-filter:blur(12px)}
-nav button:hover{background:var(--verre2)}
-nav button small{color:var(--doux)}
-nav button.actif{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(14,127,138,.28)}
-nav button.actif small{color:rgba(255,255,255,.85)}
-.consigne{background:rgba(255,255,255,.75);border-left:4px solid var(--teal);backdrop-filter:blur(12px)}
-.prog,.msg{color:var(--doux)}
-.barre{background:rgba(255,255,255,.7)}.barre i{background:linear-gradient(90deg,var(--teal),var(--teal2))}
-.card,.login,details.fiche{background:var(--verre);backdrop-filter:blur(18px);border:1px solid var(--filet);box-shadow:var(--ombre)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--teal2)}.badge{color:var(--ok)}
-.txt{background:rgba(255,255,255,.78);border:1px solid var(--trait)}
-button{background:var(--verre2);border:1px solid rgba(14,127,138,.35);color:var(--teal)}
-button:hover:not(:disabled){background:#fff}
-button.primaire{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:none;box-shadow:0 4px 12px rgba(14,127,138,.25)}
-input{background:rgba(255,255,255,.85);border:1px solid var(--trait);color:var(--charbon)}
-th,td{border:1px solid var(--trait)}th{background:rgba(14,127,138,.12);color:var(--teal2)}
-.son.joue{background:var(--teal);color:#fff;border-color:var(--teal)}
-.pied{background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border-top:1px solid var(--filet);color:var(--doux)}.pied em{color:var(--teal)}
+:root{color-scheme:light;--charbon:#18191B;--charbon2:#0D1216;--doux:#566679;--verre:rgba(255,255,255,.58);--verre2:rgba(255,255,255,.82);--filet:rgba(255,255,255,.9);--trait:rgba(24,25,27,.12);--teal:#0e7f8a;--teal2:#1d63a6;--ok:#17744e;--err:#b3261e;--sable:#d9a441;--flou:blur(18px) saturate(160%);--ombre:0 10px 30px rgba(20,50,80,.12);--lexend:"Lexend",system-ui,sans-serif;}
+body{font-family:var(--lexend);background:#e8eff6;color:var(--charbon)}
 </style>
 
-<!-- =========================================================
-     3. THÈME : VERRE SOMBRE
-     ========================================================= -->
 <style data-t="verre-sombre" media="not all">
-:root{
-  --nuit:#0a111d;--verre:rgba(255,255,255,.065);--verre2:rgba(255,255,255,.12);
-  --filet:rgba(255,255,255,.15);--texte:#e9eff6;--doux:#9bacbf;
-  --aqua:#74d6dc;--aqua2:#4aa8d8;--ok:#7fe0b4;--sable:#e9d5a6;
-}
-body{
-  font-family:"Lexend",system-ui,sans-serif;
-  background:radial-gradient(circle at 20% 10%,#142842 0%,transparent 50%),
-             radial-gradient(circle at 85% 80%,#112a36 0%,transparent 50%),
-             #0a111d;
-  color:var(--texte);
-}
-header{background:rgba(16,26,43,.75);backdrop-filter:blur(18px);border-bottom:1px solid var(--filet)}
-.qui a{color:var(--aqua)}.etat.ok{color:var(--ok)}.marque{color:var(--aqua)}
-nav{background:rgba(255,255,255,.03);border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button:hover{background:var(--verre2)}
-nav button small{color:var(--doux)}
-nav button.actif{background:linear-gradient(135deg,var(--aqua2),var(--aqua));color:#07131f;border-color:transparent;box-shadow:0 4px 18px rgba(116,214,220,.25)}
-nav button.actif small{color:#0d2336}
-.consigne{background:var(--verre);border-left:4px solid var(--aqua)}
-.prog,.msg{color:var(--doux)}
-.barre{background:rgba(255,255,255,.1)}.barre i{background:var(--aqua)}
-.card,.login,details.fiche{background:var(--verre);backdrop-filter:blur(18px);border:1px solid var(--filet);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--aqua)}.badge{color:var(--ok)}
-.txt{background:rgba(0,0,0,.25);border:1px solid var(--filet)}
-button{background:var(--verre2);border:1px solid var(--filet);color:var(--texte)}
-button:hover:not(:disabled){background:rgba(255,255,255,.18)}
-button.primaire{background:var(--aqua);color:#07131f;border-color:var(--aqua);font-weight:600}
-input{background:rgba(0,0,0,.3);border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:rgba(116,214,220,.14);color:var(--aqua)}
-.son.joue{background:var(--aqua);color:#07131f}
-.pied{background:rgba(10,17,29,.85);border-top:1px solid var(--filet);color:var(--doux)}.pied em{color:var(--sable)}
+:root{color-scheme:dark;--nuit:#0a111d;--nuit2:#101a2b;--verre:rgba(255,255,255,.065);--verre2:rgba(255,255,255,.11);--filet:rgba(255,255,255,.15);--texte:#e9eff6;--doux:#9bacbf;--aqua:#74d6dc;--aqua2:#4aa8d8;--ok:#7fe0b4;--err:#ff9a90;--sable:#e9d5a6;--flou:blur(18px) saturate(140%);}
+body{background:var(--nuit);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     4. THÈME : PAPIER ÉPURÉ
-     ========================================================= -->
 <style data-t="papier-epure" media="not all">
-:root{--fond:#f8f9fb;--texte:#18191B;--titre:#0D1216;--accent:#3347a8;--ok:#1b7a52;--filet:#e3e6eb;}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fond);color:var(--texte)}
-h1,h3,.txt,.marque{font-family:Georgia,"Times New Roman",serif}
-header{background:#fff;border-bottom:1px solid var(--filet);color:var(--titre)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#fff;border-bottom:1px solid var(--filet)}
-nav button{background:#f8f9fb;border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#667085}
-nav button.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
-nav button.actif small{color:#dce2ff}
-.consigne{background:#fff;border:1px solid var(--filet);border-left:4px solid var(--accent)}
-.prog,.msg{color:#667085}
-.barre{background:#e3e6eb}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:#fff;border:1px solid var(--filet);box-shadow:0 2px 8px rgba(13,18,22,.04)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--titre)}.badge{color:var(--ok)}
-.txt{background:#f8f9fb;border:1px solid var(--filet)}
-button{background:#fff;border:1px solid #cfd5df;color:var(--titre)}
-button:hover:not(:disabled){background:#f2f4f8}
-button.primaire{background:var(--accent);color:#fff;border-color:var(--accent)}
-input{background:#fff;border:1px solid #cfd5df;color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#f2f4f8;color:var(--titre)}
-.son.joue{background:var(--accent);color:#fff}
-.pied{background:#fff;border-top:1px solid var(--filet);color:#667085}.pied em{color:var(--accent)}
+:root{--fond:#f8f9fb;--texte:#18191B;--titre:#0D1216;--accent:#3347a8;--ok:#1b7a52;--err:#b3261e;--sable:#c9a24a;--verre:#ffffff;--filet:#e3e6eb;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     5. THÈME : STUDIO AUDIO
-     ========================================================= -->
 <style data-t="studio-audio" media="not all">
-:root{--fond:#14161a;--texte:#e6e8ec;--accent:#ffb454;--ok:#6fd6a0;--verre:#1d2026;--filet:#2e333b;}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:#191c22;border-bottom:2px solid var(--accent)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#181b20;border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#949ba6}
-nav button.actif{background:var(--accent);color:#14161a;border-color:var(--accent)}
-nav button.actif small{color:#38260c}
-.consigne{background:var(--verre);border-left:4px solid var(--accent)}
-.prog,.msg{color:#949ba6}
-.barre{background:#282c34}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:var(--verre);border:1px solid var(--filet);box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#131519;border:1px solid var(--filet)}
-button{background:#252931;border:1px solid #3a404b;color:var(--texte)}
-button:hover:not(:disabled){background:#2f343e}
-button.primaire{background:var(--accent);color:#14161a;border-color:var(--accent);font-weight:600}
-input{background:#131519;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#252931;color:var(--accent)}
-.son.joue{background:var(--accent);color:#14161a}
-.pied{background:#191c22;border-top:1px solid var(--filet);color:#949ba6}.pied em{color:var(--accent)}
+:root{color-scheme:dark;--fond:#14161a;--texte:#e6e8ec;--titre:#ffffff;--accent:#ffb454;--ok:#6fd6a0;--err:#ff7b72;--verre:#1d2026;--filet:#2e333b;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     6. THÈME : AURORE
-     ========================================================= -->
 <style data-t="aurore" media="not all">
-:root{--fond:#0e0a22;--texte:#ece9fb;--accent:#c9b8ff;--ok:#8ff0c0;--verre:rgba(255,255,255,.075);--filet:rgba(201,184,255,.22);}
-body{
-  font-family:"Lexend",system-ui,sans-serif;
-  background:radial-gradient(circle at 18% 18%,#2a1859 0%,transparent 48%),
-             radial-gradient(circle at 82% 28%,#123d52 0%,transparent 48%),
-             #0e0a22;
-  color:var(--texte);
-}
-header{background:rgba(18,13,44,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--filet)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:#8ff0c0}
-nav{background:rgba(255,255,255,.03);border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#b4add6}
-nav button.actif{background:linear-gradient(135deg,#7c5ce6,#42b89c);color:#fff;border-color:transparent}
-nav button.actif small{color:#ece9fb}
-.consigne{background:var(--verre);border-left:4px solid #8ff0c0}
-.prog,.msg{color:#b4add6}
-.barre{background:rgba(255,255,255,.12)}.barre i{background:linear-gradient(90deg,#c9b8ff,#8ff0c0)}
-.card,.login,details.fiche{background:var(--verre);backdrop-filter:blur(16px);border:1px solid var(--filet)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:rgba(10,7,26,.45);border:1px solid var(--filet)}
-button{background:rgba(255,255,255,.1);border:1px solid var(--filet);color:var(--texte)}
-button.primaire{background:linear-gradient(135deg,#9b7ff5,#5ad1b5);color:#0e0a22;border:none;font-weight:600}
-input{background:rgba(10,7,26,.5);border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:rgba(201,184,255,.14);color:var(--accent)}
-.son.joue{background:#8ff0c0;color:#0e0a22}
-.pied{background:rgba(14,10,34,.85);border-top:1px solid var(--filet);color:#b4add6}.pied em{color:var(--accent)}
+:root{color-scheme:dark;--fond:#0e0a22;--texte:#ece9fb;--titre:#ffffff;--accent:#c9b8ff;--ok:#8ff0c0;--err:#ff9aa8;--verre:rgba(255,255,255,.08);--filet:rgba(255,255,255,.18);}
+body{background:#0e0a22;color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     7. THÈME : TUILES PASTEL
-     ========================================================= -->
 <style data-t="tuiles-pastel" media="not all">
-:root{--fond:#f3f4f7;--texte:#18191B;--accent:#2457c5;--ok:#17744e;--filet:rgba(24,25,27,.1);}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:#e4ebff;border-bottom:1px solid #cbd6f7;color:#142854}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#eceff6;border-bottom:1px solid var(--filet)}
-nav button{background:#fff;border:1px solid var(--filet);color:var(--texte);border-radius:14px}
-nav button small{color:#5e6775}
-nav button.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
-nav button.actif small{color:#dbe6ff}
-.consigne{background:#fff7e2;border:1px solid #f0dfb0;border-left:4px solid #e0a82e}
-.prog,.msg{color:#5e6775}
-.barre{background:#dfe3ec}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:#fff;border:1px solid var(--filet);border-radius:18px;box-shadow:0 4px 14px rgba(24,25,27,.04)}
-.card.fait{background:#f3fbf7;border-color:#bfe3d1;border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#f5f7fb;border:1px solid #e4e8f0}
-button{background:#eef3ff;border:1px solid #c7d6fa;color:var(--accent)}
-button.primaire{background:var(--accent);color:#fff;border-color:var(--accent)}
-input{background:#f8f9fc;border:1px solid #d5dbe6;color:var(--texte)}
-th,td{border:1px solid #e2e6ef}th{background:#e9efff;color:var(--accent)}
-.son.joue{background:var(--accent);color:#fff}
-.pied{background:#e4ebff;border-top:1px solid #cbd6f7;color:#3d4c6e}.pied em{color:var(--accent)}
+:root{--fond:#f3f4f7;--texte:#18191B;--titre:#0D1216;--accent:#2457c5;--ok:#17744e;--err:#b3261e;--verre:#ffffff;--filet:rgba(24,25,27,.1);}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     8. THÈME : LAGON
-     ========================================================= -->
 <style data-t="lagon" media="not all">
-:root{--fond:#eef8f9;--texte:#18191B;--accent:#0a7a8c;--ok:#14795a;--filet:#cde5e8;}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:linear-gradient(135deg,#075c6b,#0e8fa3);color:#fff;border-bottom:3px solid #5ce1e6}
-.qui a{color:#ccf7fa}.etat.ok{color:#b6f7df}.marque{color:#fff}
-nav{background:#dff2f5;border-bottom:1px solid var(--filet)}
-nav button{background:#fff;border:1px solid var(--filet);color:#095d6b}
-nav button small{color:#4f7378}
-nav button.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
-nav button.actif small{color:#ccf3f8}
-.consigne{background:#fff9eb;border-left:4px solid #e3a73b}
-.prog,.msg{color:#4f7378}
-.barre{background:#d4ecef}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:#fff;border:1px solid var(--filet);box-shadow:0 3px 12px rgba(10,122,140,.07)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#f3fbfc;border:1px solid #d9eff2}
-button{background:#fff;border:1px solid var(--accent);color:var(--accent)}
-button.primaire{background:var(--accent);color:#fff}
-input{background:#fff;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#dff2f5;color:#085b69}
-.son.joue{background:var(--accent);color:#fff}
-.pied{background:#075c6b;color:#d6f3f7;border-top:3px solid #5ce1e6}.pied em{color:#ffe6a3}
+:root{--fond:#eef8f9;--texte:#18191B;--titre:#0D1216;--accent:#0a7a8c;--ok:#14795a;--err:#b3261e;--verre:#ffffff;--filet:#d3e9ec;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     9. THÈME : CONTRASTE ÉLEVÉ
-     ========================================================= -->
 <style data-t="contraste-eleve" media="not all">
-:root{--fond:#ffffff;--texte:#0D1216;--accent:#0a4f9e;--ok:#0b5d3b;--filet:#0D1216;}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#0D1216}
-header{background:#0D1216;color:#fff;border-bottom:4px solid #ffd400}
-.qui a{color:#ffd400}.etat.ok{color:#7ef5b5}.marque{color:#ffd400}
-nav{background:#f0f2f5;border-bottom:2px solid #0D1216}
-nav button{background:#fff;border:2px solid #0D1216;color:#0D1216}
-nav button small{color:#262d36}
-nav button.actif{background:#0a4f9e;color:#fff;border-color:#0D1216}
-nav button.actif small{color:#fff}
-.consigne{background:#fffbe0;border:2px solid #0D1216;border-left:6px solid #0a4f9e}
-.prog,.msg{color:#262d36;font-weight:500}
-.barre{background:#d9dee6;border:1px solid #0D1216}.barre i{background:#0a4f9e}
-.card,.login,details.fiche{background:#fff;border:2px solid #0D1216}
-.card.fait{border-left:6px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:#0a4f9e}.badge{color:var(--ok);font-weight:700}
-.txt{background:#f7f8fa;border:1.5px solid #0D1216}
-button{background:#fff;border:2px solid #0D1216;color:#0D1216;font-weight:600}
-button.primaire{background:#0a4f9e;color:#fff;border-color:#0D1216}
-input{background:#fff;border:2px solid #0D1216;color:#0D1216}
-th,td{border:2px solid #0D1216}th{background:#e6ecf5;color:#0D1216}
-.son.joue{background:#0D1216;color:#ffd400}
-.pied{background:#0D1216;color:#fff;border-top:4px solid #ffd400}.pied em{color:#ffd400}
+:root{--fond:#ffffff;--texte:#0D1216;--titre:#0D1216;--accent:#0a4f9e;--ok:#0b5d3b;--err:#a3150d;--verre:#ffffff;--filet:#0D1216;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     10. THÈME : HIBISCUS
-     ========================================================= -->
 <style data-t="hibiscus" media="not all">
-:root{--fond:#fff4f6;--texte:#2a1820;--accent:#d6336c;--ok:#2b8a5a;--filet:#f0cfd7;}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:linear-gradient(135deg,#a61e4d,#d6336c);color:#fff;border-bottom:3px solid #ffccd5}
-.qui a{color:#ffe3e8}.etat.ok{color:#b7f5d4}.marque{color:#fff}
-nav{background:#fce6ec;border-bottom:1px solid var(--filet)}
-nav button{background:#fff;border:1px solid var(--filet);color:#8f1d45}
-nav button small{color:#7a4e5d}
-nav button.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
-nav button.actif small{color:#ffe0ea}
-.consigne{background:#fff;border-left:4px solid var(--accent)}
-.prog,.msg{color:#7a4e5d}
-.barre{background:#f7d9e2}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:#fff;border:1px solid var(--filet);box-shadow:0 4px 14px rgba(214,51,108,.07)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#fff8fa;border:1px solid #f7dce3}
-button{background:#fff;border:1px solid var(--accent);color:var(--accent)}
-button.primaire{background:var(--accent);color:#fff}
-input{background:#fff;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#fce6ec;color:#9c1c49}
-.son.joue{background:var(--accent);color:#fff}
-.pied{background:#8f1d45;color:#ffe3eb;border-top:3px solid #ffccd5}.pied em{color:#ffd6e0}
+:root{--fond:#fff4f6;--texte:#2a1820;--titre:#2a1820;--accent:#d6336c;--ok:#2b8a5a;--err:#b3261e;--verre:#ffffff;--filet:#e1d5d8;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     11. THÈME : NUIT TROPICALE
-     ========================================================= -->
 <style data-t="nuit-tropicale" media="not all">
-:root{--fond:#0b1814;--texte:#e4f1ec;--accent:#3ddc97;--ok:#6fe3a8;--verre:#12251f;--filet:#244238;}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:#0f221c;border-bottom:2px solid var(--accent)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#0e1e19;border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#8eb0a3}
-nav button.actif{background:var(--accent);color:#081712;border-color:var(--accent)}
-nav button.actif small{color:#0f2e23}
-.consigne{background:var(--verre);border-left:4px solid var(--accent)}
-.prog,.msg{color:#8eb0a3}
-.barre{background:#1b362d}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:var(--verre);border:1px solid var(--filet)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#0a1612;border:1px solid var(--filet)}
-button{background:#173028;border:1px solid #2c5246;color:var(--texte)}
-button.primaire{background:var(--accent);color:#081712;border-color:var(--accent);font-weight:600}
-input{background:#0a1612;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#173028;color:var(--accent)}
-.son.joue{background:var(--accent);color:#081712}
-.pied{background:#0f221c;border-top:1px solid var(--filet);color:#8eb0a3}.pied em{color:var(--accent)}
+:root{color-scheme:dark;--fond:#0b1814;--texte:#e4f1ec;--titre:#e4f1ec;--accent:#3ddc97;--ok:#6fe3a8;--err:#ff8f85;--verre:#12251f;--filet:#25322e;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     12. THÈME : CONFORT LECTURE (SÉPIA DOUX)
-     ========================================================= -->
 <style data-t="confort-lecture" media="not all">
-:root{--fond:#f4ecd8;--texte:#2d2a24;--accent:#2f6b57;--ok:#2d7a4f;--verre:#fbf5e6;--filet:#d8d1bf;}
-body{font-family:Georgia,"Times New Roman",serif;background:var(--fond);color:var(--texte)}
-header{background:#ebe1c8;border-bottom:2px solid #cfc4a8;color:var(--texte)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#efe6cf;border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#665f52}
-nav button.actif{background:var(--accent);color:#fbf5e6;border-color:var(--accent)}
-nav button.actif small{color:#dcebe5}
-.consigne{background:var(--verre);border:1px solid var(--filet);border-left:4px solid var(--accent)}
-.prog,.msg{color:#665f52}
-.barre{background:#dfd6c0}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:var(--verre);border:1px solid var(--filet)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#f5eedc;border:1px solid var(--filet)}
-button{background:var(--verre);border:1px solid var(--accent);color:var(--accent)}
-button.primaire{background:var(--accent);color:#fbf5e6}
-input{background:#fffaf0;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#ebe1c8;color:var(--accent)}
-.son.joue{background:var(--accent);color:#fbf5e6}
-.pied{background:#ebe1c8;border-top:1px solid var(--filet);color:#5c564a}.pied em{color:var(--accent)}
+:root{--fond:#f4ecd8;--texte:#2d2a24;--titre:#2d2a24;--accent:#2f6b57;--ok:#2d7a4f;--err:#a8362b;--verre:#fbf5e6;--filet:#d8d1bf;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 
-<!-- =========================================================
-     13. THÈME : OCÉAN PROFOND
-     ========================================================= -->
 <style data-t="ocean-profond" media="not all">
-:root{--fond:#08121f;--texte:#e6eef8;--accent:#5cc8ff;--ok:#6fe3b2;--verre:#0f1d30;--filet:#22354f;}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:#0c1829;border-bottom:2px solid var(--accent)}
-.qui a{color:var(--accent)}.etat.ok{color:var(--ok)}.marque{color:var(--accent)}
-nav{background:#0b1626;border-bottom:1px solid var(--filet)}
-nav button{background:var(--verre);border:1px solid var(--filet);color:var(--texte)}
-nav button small{color:#8fa6c2}
-nav button.actif{background:var(--accent);color:#06111f;border-color:var(--accent)}
-nav button.actif small{color:#0e2540}
-.consigne{background:var(--verre);border-left:4px solid var(--accent)}
-.prog,.msg{color:#8fa6c2}
-.barre{background:#182b45}.barre i{background:var(--accent)}
-.card,.login,details.fiche{background:var(--verre);border:1px solid var(--filet)}
-.card.fait{border-left:4px solid var(--ok)}
-.card h3,.login h1,details.fiche summary{color:var(--accent)}.badge{color:var(--ok)}
-.txt{background:#07101c;border:1px solid var(--filet)}
-button{background:#152740;border:1px solid #2b4569;color:var(--texte)}
-button.primaire{background:var(--accent);color:#06111f;border-color:var(--accent);font-weight:600}
-input{background:#07101c;border:1px solid var(--filet);color:var(--texte)}
-th,td{border:1px solid var(--filet)}th{background:#152740;color:var(--accent)}
-.son.joue{background:var(--accent);color:#06111f}
-.pied{background:#0c1829;border-top:1px solid var(--filet);color:#8fa6c2}.pied em{color:var(--accent)}
+:root{color-scheme:dark;--fond:#08121f;--texte:#e6eef8;--titre:#e6eef8;--accent:#5cc8ff;--ok:#6fe3b2;--err:#ff8f85;--verre:#0f1d30;--filet:#232c39;}
+body{background:var(--fond);color:var(--texte)}
 </style>
 </head>
-
 <body>
-<!-- Sélecteur de vue (Connexion / Exercices) -->
-<div id="vueSwitch">
-  <button id="btnVueLogin" onclick="vue('login')">Connexion</button>
-  <button id="btnVueApp" class="actifVue" onclick="vue('app')">Exercices</button>
-</div>
 
 <div id="app">
-  <!-- VUE 1 : CONNEXION -->
-  <div id="vLogin" style="display:none">
+  <!-- Votre vue de connexion originale -->
+  <div id="vLogin">
     <div class="login">
       <div class="marque">Piirou</div>
       <h1>Laboratoire de Reo Māòhi</h1>
       <p class="msg">Entrez votre nom, votre prénom et votre mot de passe.</p>
-      <label>Nom<input type="text" placeholder="Ex. Teihotu"></label>
-      <label>Prénom<input type="text" placeholder="Ex. Hinano"></label>
-      <label>Mot de passe<input type="password" placeholder="••••••••"></label>
-      <button type="button" class="primaire" onclick="vue('app')">Entrer</button>
-      <div style="margin-top:8px"><button type="button" class="lien">Première connexion ? Cliquez ici</button></div>
+      <label>Nom<input type="text"></label>
+      <label>Prénom<input type="text"></label>
+      <label>Mot de passe<input type="password"></label>
+      
+      <!-- Menu déroulant des thèmes intégré proprement ici -->
+      <label>Thème d'apparence
+        <select id="selectTheme" style="width:100%; margin-top:4px;">
+          <option value="original">Original</option>
+          <option value="icy-mint">icy mint</option>
+          <option value="verre-sombre">Verre sombre</option>
+          <option value="papier-epure">Papier épuré</option>
+          <option value="studio-audio">Studio audio</option>
+          <option value="aurore">Aurore</option>
+          <option value="tuiles-pastel">Tuiles pastel</option>
+          <option value="lagon">Lagon</option>
+          <option value="contraste-eleve">Contraste élevé</option>
+          <option value="hibiscus">Hibiscus</option>
+          <option value="nuit-tropicale">Nuit tropicale</option>
+          <option value="confort-lecture">Confort lecture</option>
+          <option value="ocean-profond">Océan profond</option>
+        </select>
+      </label>
+
+      <button type="button" class="primaire" style="margin-top:12px; width:100%;">Entrer</button>
+      <div style="margin-top:10px;"><button type="button" class="lien">Première connexion ? Cliquez ici</button></div>
       <div><button type="button" class="lien">🔒 Espace enseignant formateur</button></div>
-      <p class="msg" style="margin-top:10px;margin-bottom:0">Usage réservé aux étudiants inscrits.</p>
+      <p class="msg" style="margin-top:10px;">Usage réservé aux étudiants inscrits.</p>
     </div>
   </div>
 
-  <!-- VUE 2 : EXERCICES -->
-  <div id="vApp">
-    <header>
-      <div class="entete">
-        <div>
-          <h1>Laboratoire de Reo Māòhi</h1>
-          <div class="qui">Prénom Nom · <a href="#" onclick="vue('login');return false;">changer d'étudiant</a> · <a href="#" onclick="return false;">changer mon mot de passe</a> · <span class="etat ok">✔ Progression enregistrée</span></div>
-        </div>
-        <div class="marque">Piirou</div>
-      </div>
-    </header>
+  <!-- Le reste de votre application (vue exercices) -->
+  <div id="vApp" style="display:none">
+    <header><div class="entete"><div><h1>Laboratoire de Reo Māòhi</h1>
+      <div class="qui">Prénom Nom · <a href="#">changer d'étudiant</a> · <a href="#">changer mon mot de passe</a> · <span class="etat ok">✔ Progression enregistrée</span></div></div>
+      <div class="marque">Piirou</div></div></header>
 
-    <nav id="navOnglets">
+    <nav>
       <button class="actif">Te ìrava<small>Volet 1 : lecture d'énoncés</small></button>
       <button>Te âhee<small>Volet 2 : lecture d'un paragraphe</small></button>
       <button>Te pehepehe<small>Volet 3 : les poèmes</small></button>
@@ -646,140 +244,43 @@ th,td{border:1px solid var(--filet)}th{background:#152740;color:var(--accent)}
         <div class="consigne">Consigne du volet : lisez chaque énoncé à voix haute, enregistrez-vous, écoutez-vous, puis envoyez votre lecture.</div>
         <div class="prog">1 / 2 lecture(s) envoyée(s)<div class="barre"><i style="width:50%"></i></div></div>
 
-        <div class="card fait">
-          <h3>Énoncé 1<span class="badge">✔ envoyé le 05/12 18:42</span></h3>
-          <div class="txt">Ia ora na koutou i teie poìpoì nehenehe i Tahiti nei.</div>
+        <div class="card fait"><h3>Énoncé 1<span class="badge">✔ envoyé le 05/12 18:42</span></h3>
+          <div class="txt">Texte de l'énoncé 1, affiché ici en grand pour être lu à voix haute.</div>
           <audio controls></audio>
-          <div class="barreEnr">
-            <div class="ctl" style="margin:0">
-              <button type="button">● Réenregistrer</button>
-              <button type="button" disabled>■ Arrêter</button>
-              <span class="timer"></span>
-              <button type="button" class="primaire">Envoyer à mon enseignant formateur</button>
-              <span class="msg">✔ Envoyé</span>
-            </div>
-          </div>
+          <div class="barreEnr"><div class="ctl" style="margin:0"><button>● Réenregistrer</button><button disabled>■ Arrêter</button><span class="timer"></span><button class="primaire">Envoyer à mon enseignant formateur</button><span class="msg">✔ Envoyé</span></div></div>
         </div>
 
-        <div class="card">
-          <h3>Énoncé 2<span class="badge"></span></h3>
-          <div class="txt">E haere tātou i te fare haapiiraa nō te haapii i te reo māòhi.</div>
-          <div class="barreEnr">
-            <div class="ctl" style="margin:0">
-              <button type="button">● Enregistrer</button>
-              <button type="button" disabled>■ Arrêter</button>
-              <span class="timer"></span>
-              <button type="button" class="primaire" disabled>Envoyer à mon enseignant formateur</button>
-              <span class="msg"></span>
-            </div>
-          </div>
+        <div class="card"><h3>Énoncé 2<span class="badge"></span></h3>
+          <div class="txt">Texte de l'énoncé 2.</div>
+          <div class="barreEnr"><div class="ctl" style="margin:0"><button>● Enregistrer</button><button disabled>■ Arrêter</button><span class="timer"></span><button class="primaire" disabled>Envoyer à mon enseignant formateur</button><span class="msg"></span></div></div>
         </div>
-
-        <div class="card">
-          <h3>Grille de prononciation (exemple)</h3>
-          <div class="defile">
-            <table class="grilleSons">
-              <tr><th>Série 1</th><th>Série 2</th><th>Série 3</th><th>Série 4</th></tr>
-              <tr>
-                <td><button type="button" class="son">a<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son">à<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son joue">ā<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son">â<span class="ico">🔊</span></button></td>
-              </tr>
-              <tr>
-                <td><button type="button" class="son">e<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son">è<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son">ē<span class="ico">🔊</span></button></td>
-                <td><button type="button" class="son">ê<span class="ico">🔊</span></button></td>
-              </tr>
-            </table>
-          </div>
-        </div>
-
-        <details class="fiche" open>
-          <summary>Fiche de rappel (ouverte)</summary>
-          <div class="txt" style="margin-bottom:0">Le macron (tārava : ā, ē, ī, ō, ū) marque l'allongement de la voyelle. L'apostrophe inversée (èta : à, è, ì, ò, ù) marque le coup de glotte.</div>
-        </details>
-        <details class="fiche">
-          <summary>Autre fiche de rappel</summary>
-          <div class="txt" style="margin-bottom:0">Articulation des voyelles brèves et longues en contexte de phrase.</div>
-        </details>
       </section>
     </main>
-
-    <footer class="pied">
-      <div>Tous droits réservés. Piirou© · version 10</div>
-      <em>fatuhia e Piirou</em>
-    </footer>
+    <footer class="pied"><div>Tous droits réservés. Piirou© · version 10</div><em>fatuhia e Piirou</em></footer>
   </div>
 </div>
 
-<!-- Barre flottante de sélection des 13 thèmes -->
-<div id="galerie" role="toolbar" aria-label="Sélecteur d'apparences">
-  <span class="sw" data-t="original" role="button" tabindex="0">Original</span>
-  <span class="sw" data-t="icy-mint" role="button" tabindex="0">icy mint</span>
-  <span class="sw" data-t="verre-sombre" role="button" tabindex="0">Verre sombre</span>
-  <span class="sw" data-t="papier-epure" role="button" tabindex="0">Papier épuré</span>
-  <span class="sw" data-t="studio-audio" role="button" tabindex="0">Studio audio</span>
-  <span class="sw" data-t="aurore" role="button" tabindex="0">Aurore</span>
-  <span class="sw" data-t="tuiles-pastel" role="button" tabindex="0">Tuiles pastel</span>
-  <span class="sw" data-t="lagon" role="button" tabindex="0">Lagon</span>
-  <span class="sw" data-t="contraste-eleve" role="button" tabindex="0">Contraste élevé</span>
-  <span class="sw" data-t="hibiscus" role="button" tabindex="0">Hibiscus</span>
-  <span class="sw" data-t="nuit-tropicale" role="button" tabindex="0">Nuit tropicale</span>
-  <span class="sw" data-t="confort-lecture" role="button" tabindex="0">Confort lecture</span>
-  <span class="sw" data-t="ocean-profond" role="button" tabindex="0">Océan profond</span>
-</div>
-
 <script>
-// Basculement entre la vue Connexion et la vue Exercices
-function vue(v){
-  document.getElementById('vLogin').style.display = (v === 'login') ? 'block' : 'none';
-  document.getElementById('vApp').style.display = (v === 'app') ? 'block' : 'none';
-  document.getElementById('btnVueLogin').classList.toggle('actifVue', v === 'login');
-  document.getElementById('btnVueApp').classList.toggle('actifVue', v === 'app');
-}
-
-// Navigation visuelle entre les onglets de volets
-document.getElementById('navOnglets').addEventListener('click', function(e){
-  var btn = e.target.closest('button');
-  if(!btn) return;
-  document.querySelectorAll('#navOnglets button').forEach(function(b){ b.classList.remove('actif'); });
-  btn.classList.add('actif');
-});
-
-// Interaction sur les boutons de la grille de prononciation
-document.querySelectorAll('.grilleSons .son').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    document.querySelectorAll('.grilleSons .son').forEach(function(b){ b.classList.remove('joue'); });
-    btn.classList.add('joue');
-  });
-});
-
-// Gestionnaire des 13 thèmes de la galerie
+// Script original pour le menu déroulant des thèmes
 (function(){
   function go(t){
     document.querySelectorAll('style[data-t]').forEach(function(s){
       s.media = (s.getAttribute('data-t') === t) ? 'all' : 'not all';
     });
-    document.querySelectorAll('#galerie .sw').forEach(function(b){
-      b.classList.toggle('on', b.getAttribute('data-t') === t);
-    });
-    try{ history.replaceState(null, '', '#' + t); }catch(e){}
+    var sel = document.getElementById('selectTheme');
+    if(sel) sel.value = t;
+    try{ location.hash = t; }catch(e){}
   }
-  var galerie = document.getElementById('galerie');
-  galerie.addEventListener('click', function(e){
-    var b = e.target.closest('.sw');
-    if(b) go(b.getAttribute('data-t'));
-  });
-  galerie.addEventListener('keydown', function(e){
-    if(e.key === 'Enter' || e.key === ' '){
-      var b = e.target.closest('.sw');
-      if(b){ e.preventDefault(); go(b.getAttribute('data-t')); }
-    }
-  });
+
+  var sel = document.getElementById('selectTheme');
+  if(sel){
+    sel.addEventListener('change', function(e){
+      go(e.target.value);
+    });
+  }
+
   var h = (location.hash || '').slice(1);
-  go(document.querySelector('#galerie .sw[data-t="' + h + '"]') ? h : 'icy-mint');
+  go(h || 'original');
 })();
 </script>
 </body>
