@@ -10,9 +10,11 @@
 <meta property="og:type" content="website">
 <style id="sel-theme">
 /* Sélecteur d'apparence (pied de page) – valable pour toutes les apparences */
-.choixApp{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:.85rem}
-.choixApp label{font-weight:600}
-.choixApp select{font:inherit;font-size:.85rem;padding:6px 10px;min-height:34px;border-radius:8px;border:1px solid rgba(128,128,128,.55);background:#fff;color:#18191B;max-width:92vw;cursor:pointer}
+.choixApp{position:fixed;top:8px;right:10px;z-index:100;display:flex;align-items:center;gap:6px;font-size:.8rem}
+.choixApp label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.choixApp select{font:inherit;font-size:.8rem;padding:4px 8px;min-height:30px;border-radius:8px;border:1px solid rgba(128,128,128,.55);background:#fff;color:#18191B;max-width:60vw;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header{padding-top:46px!important}
+.login{margin-top:56px}
 @media print{.choixApp{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2479,9 +2481,11 @@ function appliqueTheme(t){
   try{localStorage.setItem('reoTheme',t)}catch(e){}
 }
 var optsTheme=THEMES.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
-var PIED='<footer class="pied"><div class="choixApp"><label for="choixTheme">Apparence</label><select id="choixTheme" aria-label="Choisir l\'apparence">'+optsTheme+'</select></div><div>Tous droits réservés. Piirou© · version 10</div><em>fatuhia e Piirou</em></footer>';
+var PIED='<footer class="pied"><div>Tous droits réservés. Piirou© · version 10</div><em>fatuhia e Piirou</em></footer>';
+var barreApp=document.createElement('div');barreApp.className='choixApp';
+barreApp.innerHTML='<label for="choixTheme">Apparence</label><select id="choixTheme" aria-label="Choisir l\'apparence">'+optsTheme+'</select>';
+document.body.insertBefore(barreApp,document.body.firstChild);
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='choixTheme')appliqueTheme(e.target.value)});
-new MutationObserver(function(){var sel=document.getElementById('choixTheme');if(sel&&sel.value!==themeCourant())sel.value=themeCourant()}).observe(document.documentElement,{childList:true,subtree:true});
 appliqueTheme(themeCourant());
  
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
