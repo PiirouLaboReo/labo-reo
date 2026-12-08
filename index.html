@@ -2585,7 +2585,7 @@ var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={
  
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
-var API='https://script.google.com/macros/s/AKfycbyDYkDsFIDOluUCeRQQy1MDig8AbxUepbVO2a4PA_4mWP7qPt9awzZvrzIZmUtAM3XiGQ/exec';
+var API='https://script.google.com/macros/s/AKfycbw9LFaA53jaYalg18uRvtmQXHGpH_vOWPpKQ63AVsg8tjb-tzqZQO-aLWWWFBRwPkedXQ/exec';
 function run(fn,arg){
   if(API.indexOf('https://')!==0)return Promise.reject(new Error('Adresse /exec non renseignée dans index.html'));
   return fetch(API,{method:'POST',body:JSON.stringify(arg)}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
@@ -2780,7 +2780,7 @@ function connecte(u,creer,classe,souvenir){
 /* ---------- Construction de l'interface ---------- */
 function demarre(){
   var h='<header><div class="entete"><div><h1>'+esc(TITRE)+'</h1><div class="qui">'+esc(USER.prenom+' '+USER.nom)+
-    ' · <a href="#" id="chg">changer d\'étudiant</a> · <a href="#" id="chgMdp">changer mon mot de passe</a> · <span id="etat" class="etat"></span></div></div>'+
+    ' · <a href="#" id="chg">changer d\'étudiant</a> · <a href="#" id="chgMdp">changer mon mot de passe</a> · <a href="#" id="deco">se déconnecter</a> · <span id="etat" class="etat"></span></div></div>'+
     MARQUE+'</div></header>';
   h+='<nav>';
   VOLETS.forEach(function(v){h+='<button data-onglet="'+v+'">'+esc(TITRE_REO[v])+'<small>Volet '+v+' : '+esc(TITRE_VOLET[v])+'</small></button>'});
@@ -2794,6 +2794,16 @@ function demarre(){
   h+='</main>'+PIED;
   $('#app').innerHTML=h;
   $('#chg').onclick=function(ev){ev.preventDefault();if(cur)arreteEnr();souvenirEfface();ecranConnexion()};
+    $('#deco').onclick=function(ev){
+    ev.preventDefault();
+    if(cur)arreteEnr();
+    var fin=function(){
+      clearTimeout(tSync);tSync=null;
+      souvenirEfface();USER=null;S=null;
+      ecranConnexion();
+    };
+    if(tSync){clearTimeout(tSync);tSync=null;syncMaintenant().then(fin,fin)}else fin();
+  };
   majToutes();[1,2,3,5].forEach(majProg);
   liaisonsVolet4();rempliSelect();precharge();chargeImages();
   $('#chgMdp').onclick=function(ev){ev.preventDefault();changeMdp()};
