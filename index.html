@@ -2756,6 +2756,36 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else demarre();
 })();
 </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Reo Māòhi">
+<script>
+/* ===== Application installable (PWA) ===== */
+(function(){
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  var demande=null;
+  var installee=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  // Le bouton « Installer » n'apparaît que sur l'écran de connexion
+  function bouton(){
+    var zone=document.querySelector('#app .login'),b=document.getElementById('installer');
+    if(!zone||installee||(!demande&&!ios)){if(b)b.remove();return}
+    if(b)return;
+    b=document.createElement('button');b.type='button';b.id='installer';b.className='lien';
+    b.textContent="📲 Installer l'application";
+    b.onclick=function(){
+      if(demande){demande.prompt();demande=null;b.remove()}
+      else alert("Dans Safari : touchez le bouton Partager, puis « Sur l'écran d'accueil ».");
+    };
+    zone.appendChild(b);
+  }
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();demande=e;bouton()});
+  document.addEventListener('DOMContentLoaded',function(){
+    new MutationObserver(bouton).observe(document.getElementById('app'),{childList:true});bouton();
+  });
+})();
+</script>
 </head>
 <body>
  
