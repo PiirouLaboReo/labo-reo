@@ -8,7 +8,6 @@
 <meta property="og:description" content="Exercices de Reo Māòhi en ligne">
 <meta property="og:url" content="https://piiroulaboreo.github.io/labo-reo/">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:,">
 <style id="sel-theme">
 /* Sélecteur d'apparence (pied de page) – valable pour toutes les apparences */
 .choixApp{position:fixed;top:8px;right:10px;z-index:100;display:flex;align-items:center;gap:6px;font-size:.8rem}
@@ -43,7 +42,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;
   background:var(--fond);color:var(--texte);line-height:1.6}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h3,.txt,summary{font-family:Georgia,"Times New Roman",serif}
-
+ 
 /* En-tête */
 header{background:linear-gradient(135deg,#16304f,var(--bleu));color:#fff;padding:14px 22px;border-bottom:3px solid var(--or)}
 .entete{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -54,7 +53,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:600;letter-spacing:.3px}
 .etat.ok{color:#bfe6d2}.etat.err{color:#f5cfca}
 .marque{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.35rem;font-weight:bold;letter-spacing:1px;color:#fff;white-space:nowrap}
 .marque img{height:38px;width:auto;display:block}
-
+ 
 /* Onglets */
 nav{display:flex;flex-wrap:wrap;gap:6px;background:#e6edf4;padding:10px 14px;border-bottom:1px solid var(--bord)}
 nav button{flex:1 1 120px;border:1px solid var(--bord);background:#fff;padding:9px 6px;font:inherit;font-weight:600;cursor:pointer;border-radius:8px;color:var(--bleu);transition:background .15s,box-shadow .15s}
@@ -62,7 +61,7 @@ nav button:hover{background:#f0f5fa}
 nav button small{display:block;font-weight:normal;color:var(--gris);font-size:.76rem}
 nav button.actif{background:var(--bleu);color:#fff;border-color:var(--bleu);box-shadow:0 2px 6px rgba(31,58,95,.25)}
 nav button.actif small{color:#cfdcea}
-
+ 
 main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .panneau{display:none}.panneau.actif{display:block}
 .consigne{background:var(--sable);border-left:4px solid var(--or);padding:10px 14px;margin-bottom:14px;border-radius:6px}
@@ -70,7 +69,7 @@ main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .prog{margin:6px 0 16px;font-size:.88rem;color:var(--gris)}
 .barre{height:7px;background:#dde6ee;border-radius:5px;overflow:hidden;margin-top:5px}
 .barre i{display:block;height:100%;background:var(--bleu2);width:0;transition:width .3s}
-
+ 
 /* Cartes */
 .card{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(31,58,95,.06)}
 .card.fait{border-color:var(--ok);border-left:4px solid var(--ok)}
@@ -98,7 +97,7 @@ select,input{font:inherit;padding:8px;border:1px solid var(--bord);border-radius
 details.fiche{background:#fff;border:1px solid var(--bord);border-radius:10px;margin-bottom:10px;padding:10px 14px}
 details.fiche summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
 details.fiche[open] summary{margin-bottom:8px}
-
+ 
 /* Connexion */
 .login{width:calc(100% - 28px);max-width:400px;margin:48px auto;background:#fff;padding:28px;border-radius:14px;border:1px solid var(--bord);box-shadow:0 6px 24px rgba(31,58,95,.10);border-top:4px solid var(--bleu)}
 .login h1{color:var(--bleu);font-size:1.4rem;margin:0 0 6px}
@@ -106,7 +105,7 @@ details.fiche[open] summary{margin-bottom:8px}
 .login .marque img{height:30px}
 .login label,#profLogin label{display:block;margin:10px 0}
 .login input{width:100%}
-
+ 
 /* Tableaux et espace professeur */
 table{width:100%;border-collapse:collapse;background:#fff;font-size:.93rem;border-radius:8px;overflow:hidden}
 th,td{border:1px solid var(--bord);padding:7px 9px;text-align:left}
@@ -115,11 +114,11 @@ th{background:#e6edf4;color:var(--bleu)}
 .trans{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--bord);padding:8px;border-radius:8px;margin:4px 0 12px}
 .grille{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .grille label{flex:1 1 110px}.grille input{width:100%}
-
+ 
 /* Pied de page */
 .pied{background:#16304f;color:#cfdcea;text-align:center;padding:16px 14px;font-size:.85rem;border-top:3px solid var(--or);margin-top:24px}
 .pied em{display:block;margin-top:3px;font-family:Georgia,serif;color:#e6d3a8;letter-spacing:.5px}
-
+ 
 @media (max-width:560px){
   .entete{flex-direction:column;align-items:flex-start;gap:8px}
   .marque{font-size:1.15rem}
@@ -2414,352 +2413,10 @@ nav{position:static!important;top:auto!important}
 <style id="ajouts-labo">
 .login label.souv{display:flex;align-items:center;gap:8px;font-weight:400}
 .login label.souv input{width:auto;margin:0}
-
 </style>
-<script>
-/* ==========================================================================
-   MODULE JEU — Score, niveaux, badges, animations et vibrations
-   Les points sont calculés à partir des envois et des notes déjà enregistrés :
-   rien à changer dans Apps Script. Les réglages sont juste en dessous.
-   ========================================================================== */
-(function () {
-'use strict';
-
-/* ====================== RÉGLAGES (modifiables) ====================== */
-
-var POINTS = { exercice: 100, oral: 50, transcription: 150, parPointDeNote: 5 };
-
-// [points nécessaires, nom du niveau, icône]
-var NIVEAUX = [
-  [0,    'Débutant',     '🌱'],
-  [200,  'Curieux',      '🐚'],
-  [500,  'Explorateur',  '🛶'],
-  [900,  'Navigateur',   '🧭'],
-  [1500, 'Orateur',      '🎤'],
-  [2200, 'Expert',       '🌺'],
-  [3000, 'Maître',       '👑']
-];
-
-// [identifiant, icône, nom, condition affichée, test]
-var BADGES = [
-  ['premier', '🚀', 'Premier pas',      'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
-  ['cinq',    '🔥', 'Bien lancé',       'Envoyer 5 travaux',          function (s) { return s.envois >= 5; }],
-  ['quinze',  '⚡', 'Infatigable',      'Envoyer 15 travaux',         function (s) { return s.envois >= 15; }],
-  ['v1',      '🗣️', 'Énoncés',          'Terminer le volet 1',        function (s) { return s.fini[1]; }],
-  ['v2',      '📖', 'Paragraphes',      'Terminer le volet 2',        function (s) { return s.fini[2]; }],
-  ['v3',      '🌸', 'Poèmes',           'Terminer le volet 3',        function (s) { return s.fini[3]; }],
-  ['v4',      '🎧', 'Fine oreille',     'Terminer le volet 4',        function (s) { return s.fini[4]; }],
-  ['v5',      '🖼️', 'Descriptions',     'Terminer le volet 5',        function (s) { return s.fini[5]; }],
-  ['bien',    '⭐', 'Très belle note',  'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
-  ['parfait', '💎', 'Sans faute',       'Obtenir 20/20',              function (s) { return s.meilleure >= 20; }],
-  ['tout',    '🏆', 'Grand champion',   'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
-];
-
-/* ====================== Préférences ====================== */
-
-function lis(cle, defaut) {
-  try { var v = JSON.parse(localStorage.getItem(cle)); return v === null ? defaut : v; } catch (e) { return defaut; }
-}
-function ecris(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
-
-var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-var PREF = lis('jeuPref', { vib: true, anim: !calme });
-
-function vibre(motif) {
-  if (PREF.vib && navigator.vibrate) { try { navigator.vibrate(motif); } catch (e) {} }
-}
-
-/* ====================== Données (lues dans les échanges avec le serveur) ====================== */
-
-var D = null; // { cle, volets:{v:[ids]}, audios:[ids], envois:{}, trans:{}, retours:{} }
-
-function stats() {
-  var s = { points: 0, envois: 0, meilleure: -1, fini: {}, fait: 0, total: 0 };
-  Object.keys(D.envois).forEach(function (k) {
-    s.points += /-oral$/.test(k) ? POINTS.oral : POINTS.exercice;
-    s.envois++;
-  });
-  Object.keys(D.trans).forEach(function () { s.points += POINTS.transcription; s.envois++; });
-  Object.keys(D.retours).forEach(function (k) {
-    var n = Number(D.retours[k].note);
-    if (isNaN(n)) return;
-    s.points += Math.round(n * POINTS.parPointDeNote);
-    s.meilleure = Math.max(s.meilleure, n);
-  });
-  [1,2,3,4,5].forEach(function (v) {
-    var ids = v === 4 ? D.audios : D.volets[v];
-    var n = ids.filter(function (id) {
-      return v === 4 ? D.trans[id] : (D.envois[id] || D.envois[id + '-oral']);
-    }).length;
-    s.fini[v] = ids.length > 0 && n === ids.length;
-    s.fait += n; s.total += ids.length;
-  });
-  return s;
-}
-function niveau(points) {
-  var i = 0;
-  while (i + 1 < NIVEAUX.length && points >= NIVEAUX[i + 1][0]) i++;
-  return i;
-}
-function badgesObtenus(s) {
-  return BADGES.filter(function (b) { return b[4](s); }).map(function (b) { return b[0]; });
-}
-
-/* Compare avec ce que l'étudiant a déjà vu, puis fête les nouveautés */
-function actualise() {
-  if (!D) return;
-  var s = stats(), n = niveau(s.points), obtenus = badgesObtenus(s);
-  var vu = lis('jeuVu_' + D.cle, null);
-  var depart = vu ? vu.points : s.points;
-  affiche(depart);
-  if (vu) {
-    var gain = s.points - vu.points;
-    if (gain > 0) {
-      toast('✨', '+' + gain + ' points !');
-      confettis(60);
-      vibre([40, 60, 80]);
-    }
-    obtenus.forEach(function (id) {
-      if (vu.badges.indexOf(id) > -1) return;
-      var b = BADGES.filter(function (x) { return x[0] === id; })[0];
-      toast(b[1], 'Badge débloqué : ' + b[2]);
-      vibre([60, 50, 60, 50, 120]);
-    });
-    if (n > vu.niveau) fete(n);
-  }
-  // Les badges déjà fêtés restent mémorisés, même si de nouveaux exercices sont ajoutés
-  var tous = (vu ? vu.badges : []).concat(obtenus).filter(function (x, i, l) { return l.indexOf(x) === i; });
-  ecris('jeuVu_' + D.cle, { points: s.points, niveau: Math.max(n, vu ? vu.niveau : 0), badges: tous });
-}
-
-/* ====================== Écoute des appels au serveur ====================== */
-
-function traite(q, r) {
-  if (!r || r.erreur || r.nouveau) return;
-  if (q.action === 'init') {
-    var c = r.contenu || {}, e = r.etat || {};
-    D = { cle: (q.nom + '|' + q.prenom).toLowerCase(), volets: {}, audios: [], envois: {}, trans: {}, retours: r.retours || {} };
-    [1,2,3,5].forEach(function (v) {
-      D.volets[v] = (((c.volets || {})[v] || {}).textes || []).map(function (t) { return t.id; });
-    });
-    D.audios = (r.audios || []).map(function (a) { return a.id; });
-    Object.keys(e.envois || {}).forEach(function (k) { D.envois[k] = true; });
-    Object.keys(e.trans || {}).forEach(function (k) { if (e.trans[k].env) D.trans[k] = true; });
-  } else if (!D) return;
-  else if (q.action === 'envoi' || q.action === 'envoi_reponse') {
-    D.envois[q.exId] = true;
-    saute(String(q.exId).replace(/-oral$/, ''));
-  } else if (q.action === 'envoi_transcription') D.trans[q.audioId] = true;
-  else if (q.action === 'retours') D.retours = r.retours || {};
-  else if (q.action === 'audios') D.audios = (r.audios || []).map(function (a) { return a.id; });
-  actualise();
-}
-
-var SUIVIES = ['init', 'envoi', 'envoi_reponse', 'envoi_transcription', 'retours', 'audios'];
-var fetchOrigine = window.fetch;
-window.fetch = function (url, opt) {
-  var q = null;
-  try { q = JSON.parse(opt.body); } catch (e) {}
-  var p = fetchOrigine.apply(this, arguments);
-  if (q && SUIVIES.indexOf(q.action) > -1) {
-    p.then(function (rep) { return rep.clone().json(); })
-     .then(function (r) { setTimeout(function () { traite(q, r); }, 50); }) // après la page
-     .catch(function () {});
-  }
-  return p;
-};
-
-/* ====================== Affichage ====================== */
-
-var CSS = [
-'#jx{max-width:880px;width:calc(100% - 24px);margin:10px auto 0;padding:14px;border-radius:18px;color:#fff;',
-' background:linear-gradient(135deg,#241a52,#12324f);border:2px solid #6c5ce7;box-shadow:0 8px 24px rgba(20,10,60,.35);line-height:1.35}',
-'#jx .jx-haut{display:flex;align-items:center;gap:12px}',
-'#jx .jx-ico{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;',
-' background:radial-gradient(circle at 35% 30%,#fff8c9,#ffb347);box-shadow:0 0 0 3px #fff3,0 0 18px #ffb347aa}',
-'#jx .jx-infos{flex:1;min-width:0}',
-'#jx .jx-titre{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-weight:700}',
-'#jx .jx-score{color:#ffe066;font-size:1.25rem;font-variant-numeric:tabular-nums}',
-'#jx .jx-jauge{position:relative;height:20px;margin:6px 0 4px;border-radius:999px;background:#0008;overflow:hidden;border:2px solid #fff4}',
-'#jx .jx-jauge i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00e5a0,#ffe066,#ff7ac6);transition:width 1.1s cubic-bezier(.2,1.2,.3,1)}',
-'#jx .jx-jauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0007 calc(10% - 2px) 10%)}',
-'#jx .jx-petit{font-size:.8rem;opacity:.85}',
-'#jx .jx-bas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}',
-'#jx button{font:inherit;font-size:.85rem;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #fff6;background:#ffffff1f;color:#fff;cursor:pointer;box-shadow:none}',
-'#jx button:hover{background:#ffffff38}',
-'#jx button[aria-pressed=false]{opacity:.5;text-decoration:line-through}',
-'#jx .jx-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}',
-'#jx .jx-badges[hidden]{display:none}',
-'#jx .jx-b{text-align:center;padding:8px 4px;border-radius:14px;background:#ffffff14;border:1px dashed #fff4;font-size:.74rem}',
-'#jx .jx-b span{display:block;font-size:30px;filter:grayscale(1);opacity:.35}',
-'#jx .jx-b.ok{background:#ffe06626;border:1px solid #ffe066}',
-'#jx .jx-b.ok span{filter:none;opacity:1}',
-'#jx .jx-b small{display:block;opacity:.75}',
-'#jxToasts{position:fixed;left:0;right:0;bottom:20px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}',
-'.jx-toast{max-width:90vw;padding:10px 18px;border-radius:999px;background:#241a52;color:#fff;border:2px solid #ffe066;font-weight:700;box-shadow:0 8px 24px #0006}',
-'.jx-fete{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#100a2ecc;color:#fff;text-align:center;cursor:pointer}',
-'.jx-fete div{font-size:1.5rem;font-weight:700}.jx-fete span{display:block;font-size:90px}',
-'.jx-confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:1001;pointer-events:none}',
-/* animations */
-'.jx-anim .jx-toast{animation:jxPop .45s cubic-bezier(.2,1.6,.4,1)}',
-'.jx-anim .jx-fete span{animation:jxPop .7s cubic-bezier(.2,1.8,.4,1)}',
-'.jx-anim .jx-b.ok span{animation:jxPop .6s cubic-bezier(.2,1.8,.4,1)}',
-'.jx-anim .panneau.actif{animation:jxEntree .35s ease backwards}',
-'.jx-anim .panneau.actif .card{animation:jxEntree .45s ease backwards}',
-'.jx-anim nav button.actif{animation:jxPop .35s ease}',
-'.jx-anim button:active:not(:disabled){transform:scale(.92)}',
-'.jx-anim .timer:not(:empty){display:inline-block;animation:jxPouls 1s infinite}',
-'.jx-anim [data-a=stop]:not(:disabled){animation:jxHalo 1.2s infinite}',
-'.jx-anim .barre{height:12px}',
-'.jx-anim .barre i{background-image:repeating-linear-gradient(45deg,#fff5 0 8px,transparent 8px 16px);background-color:#12b886;background-size:23px 23px;animation:jxRayures .8s linear infinite}',
-'@keyframes jxPop{from{transform:scale(.4)}to{transform:scale(1)}}',
-'@keyframes jxEntree{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
-'@keyframes jxPouls{50%{transform:scale(1.15)}}',
-'@keyframes jxHalo{0%{box-shadow:0 0 0 0 #e03131aa}100%{box-shadow:0 0 0 12px #e0313100}}',
-'@keyframes jxRayures{to{background-position:23px 0}}',
-'@media print{#jx,#jxToasts{display:none}}'
-].join('\n');
-
-function el(tag, classe, texte) {
-  var e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texte != null) e.textContent = texte;
-  return e;
-}
-
-var ouvert = false; // liste des badges dépliée ou non
-
-// Le tableau de bord se place sous les onglets (vue étudiant uniquement)
-function affiche(depart) {
-  var nav = document.querySelector('#app nav');
-  if (!nav || !D) return;
-  var s = stats(), n = niveau(s.points), suivant = NIVEAUX[n + 1];
-  var boite = document.getElementById('jx');
-  var ancienne = boite ? boite.querySelector('.jx-jauge i').style.width : '0%';
-  if (!boite) { boite = el('div'); boite.id = 'jx'; nav.insertAdjacentElement('afterend', boite); }
-
-  var pct = suivant ? Math.min(100, 100 * (s.points - NIVEAUX[n][0]) / (suivant[0] - NIVEAUX[n][0])) : 100;
-  var obtenus = badgesObtenus(s);
-  var vu = lis('jeuVu_' + D.cle, null);
-  if (vu) obtenus = obtenus.concat(vu.badges);
-  var nb = BADGES.filter(function (b) { return obtenus.indexOf(b[0]) > -1; }).length;
-
-  boite.innerHTML =
-    '<div class="jx-haut"><div class="jx-ico">' + NIVEAUX[n][2] + '</div><div class="jx-infos">' +
-    '<div class="jx-titre"><span>Niveau ' + (n + 1) + ' · ' + NIVEAUX[n][1] + '</span><span class="jx-score"></span></div>' +
-    '<div class="jx-jauge" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i></i></div>' +
-    '<div class="jx-petit">' + (suivant ? 'Encore ' + (suivant[0] - s.points) + ' points pour « ' + suivant[1] + ' »' : 'Niveau maximum atteint !') +
-    ' · Mission : ' + s.fait + '/' + s.total + ' exercices envoyés</div></div></div>' +
-    '<div class="jx-bas"><button type="button" data-jx="badges">🏅 Mes badges ' + nb + '/' + BADGES.length + '</button>' +
-    '<button type="button" data-jx="vib" aria-pressed="' + PREF.vib + '"' + (navigator.vibrate ? '' : ' hidden') + '>📳 Vibrations</button>' +
-    '<button type="button" data-jx="anim" aria-pressed="' + PREF.anim + '">✨ Animations</button></div>' +
-    '<div class="jx-badges"' + (ouvert ? '' : ' hidden') + '>' + BADGES.map(function (b) {
-      return '<div class="jx-b' + (obtenus.indexOf(b[0]) > -1 ? ' ok' : '') + '"><span>' + b[1] + '</span><b>' + b[2] + '</b><small>' + b[3] + '</small></div>';
-    }).join('') + '</div>';
-
-  var barre = boite.querySelector('.jx-jauge i');
-  barre.style.width = ancienne || '0%';
-  void barre.offsetWidth; // force le navigateur à animer le remplissage
-  barre.style.width = pct + '%';
-  compteur(boite.querySelector('.jx-score'), depart == null ? s.points : depart, s.points);
-}
-
-// Le score défile comme dans un jeu
-function compteur(e, de, a) {
-  if (!PREF.anim || de === a) { e.textContent = '⭐ ' + a + ' pts'; return; }
-  var t0 = null;
-  e.textContent = '⭐ ' + de + ' pts';
-  requestAnimationFrame(function pas(t) {
-    if (t0 === null) t0 = t;
-    var k = Math.min(1, (t - t0) / 900);
-    e.textContent = '⭐ ' + Math.round(de + (a - de) * k) + ' pts';
-    if (k < 1) requestAnimationFrame(pas);
-  });
-}
-
-function toast(ico, texte) {
-  var z = document.getElementById('jxToasts');
-  if (!z) { z = el('div'); z.id = 'jxToasts'; z.setAttribute('aria-live', 'polite'); document.body.appendChild(z); }
-  var t = el('div', 'jx-toast', ico + ' ' + texte);
-  z.appendChild(t);
-  setTimeout(function () { t.remove(); }, 4000);
-}
-
-function confettis(n) {
-  if (!PREF.anim || !document.body.animate) return;
-  var couleurs = ['#ff7ac6', '#ffe066', '#00e5a0', '#4dabf7', '#ff922b'];
-  for (var i = 0; i < n; i++) {
-    (function (c) {
-      c.style.left = Math.random() * 100 + 'vw';
-      c.style.background = couleurs[Math.floor(Math.random() * couleurs.length)];
-      document.body.appendChild(c);
-      c.animate([
-        { transform: 'translate(0,0) rotate(0)' },
-        { transform: 'translate(' + (Math.random() * 160 - 80) + 'px,105vh) rotate(' + (Math.random() * 900) + 'deg)' }
-      ], { duration: 1600 + Math.random() * 1400, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { c.remove(); };
-    })(el('i', 'jx-confetti'));
-  }
-}
-
-function fete(n) {
-  var f = el('div', 'jx-fete'), d = el('div');
-  d.appendChild(el('span', '', NIVEAUX[n][2]));
-  d.appendChild(el('p', '', 'Niveau ' + (n + 1) + ' !'));
-  d.appendChild(el('p', '', NIVEAUX[n][1]));
-  f.appendChild(d);
-  f.onclick = function () { f.remove(); };
-  document.body.appendChild(f);
-  setTimeout(function () { f.remove(); }, 3500);
-  confettis(120);
-  vibre([100, 60, 100, 60, 250]);
-}
-
-function saute(id) {
-  if (!PREF.anim) return;
-  Array.prototype.forEach.call(document.querySelectorAll('.card[data-id]'), function (c) {
-    if (c.dataset.id !== id || !c.animate) return;
-    c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(.98)' }, { transform: 'scale(1)' }], { duration: 700 });
-  });
-}
-
-/* ====================== Démarrage ====================== */
-
-document.addEventListener('click', function (ev) {
-  var b = ev.target.closest && ev.target.closest('button');
-  if (!b) return;
-  var j = b.getAttribute('data-jx');
-  if (j === 'badges') { ouvert = !ouvert; affiche(); vibre(15); }
-  else if (j === 'vib' || j === 'anim') {
-    PREF[j] = !PREF[j]; ecris('jeuPref', PREF);
-    document.documentElement.classList.toggle('jx-anim', PREF.anim);
-    affiche(); vibre(40);
-  } else {
-    var a = b.getAttribute('data-a');
-    if (a === 'rec') vibre(35);
-    else if (a === 'stop') vibre([35, 50, 35]);
-    else if (b.hasAttribute('data-onglet')) vibre(12);
-  }
-}, true);
-
-function demarre() {
-  var style = el('style');
-  style.textContent = CSS;
-  document.head.appendChild(style);
-  document.documentElement.classList.toggle('jx-anim', PREF.anim);
-  var app = document.getElementById('app');
-  // L'application reconstruit l'écran à la connexion : on replace alors le tableau de bord
-  new MutationObserver(function () {
-    if (!document.getElementById('jx')) affiche();
-  }).observe(app, { childList: true });
-  affiche();
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarre);
-else demarre();
-})();
-</script>
 </head>
 <body>
-
+ 
 <!-- ==================================================================== -->
 <!--  RÉGLAGES — à modifier avec le Bloc-notes                             -->
 <!-- ==================================================================== -->
@@ -2769,7 +2426,7 @@ else demarre();
   le dossier Drive. Les textes se modifient dans les fichiers exercices.txt
   des dossiers « Volet 1 » à « Volet 5 » et rappels.txt du dossier « Rappels ».
   Il n'y a plus de contenu à écrire dans ce fichier.
-
+ 
   data-titre          : titre affiché en haut de la page
   data-reo1..5        : nom en reo affiché en gras sur les onglets
   data-volet1..5      : sous-titre affiché sous le nom (après « Volet N : »)
@@ -2788,13 +2445,13 @@ else demarre();
      data-volet4="la transcription"
      data-volet5="la description"
      data-rappels="Rappels"></div>
-
+ 
 <div id="app"></div>
-
+ 
 <script>
 (function(){
 'use strict';
-
+ 
 /* ---------- Affichage des erreurs ---------- */
 window.addEventListener('error',function(ev){
   var b=document.getElementById('erreurJs');
@@ -2803,7 +2460,7 @@ window.addEventListener('error',function(ev){
     document.body.appendChild(b)}
   b.textContent='Erreur : '+(ev.message||'inconnue')+' (ligne '+(ev.lineno||'?')+')';
 });
-
+ 
 /* ---------- Outils ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -2814,7 +2471,7 @@ var TITRE_VOLET={1:R.volet1||'Énoncés',2:R.volet2||'Paragraphes',3:R.volet3||'
 var TITRE_REO={1:R.reo1||'Volet 1',2:R.reo2||'Volet 2',3:R.reo3||'Volet 3',4:R.reo4||'Volet 4',5:R.reo5||'Volet 5'};
 var VOLETS=[1,2,3,4,5];
 document.title=TITRE;
-
+ 
 /* ---------- Marque Piirou (en-tête et pied de page) ---------- */
 // Pour afficher un logo à la place du texte :
 // var MARQUE='<div class="marque"><img src="data:image/png;base64,..." alt="Piirou"></div>';
@@ -2838,7 +2495,7 @@ barreApp.innerHTML='<label for="choixTheme">Apparence</label><select id="choixTh
 document.body.insertBefore(barreApp,document.body.firstChild);
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='choixTheme')appliqueTheme(e.target.value)});
 appliqueTheme(themeCourant());
-
+ 
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function riche(s){
@@ -2917,7 +2574,7 @@ document.addEventListener('toggle',function(ev){
 function dateCourte(t){return new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function hash(s){var x=0;s=String(s);for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x}
-
+ 
 /* ---------- Données ---------- */
 var TEXTES=[], RAPPELS=[], CONSIGNES={};
 var SONS={};
@@ -2925,7 +2582,7 @@ var USER=null, S=null, PROF=null, NOTES_ETU=null;
 var RETOURS={};
 var REC={}, cur=null, AUDIOS=[], AUDIOS_PROF=[];
 var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={};
-
+ 
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
 var API='https://script.google.com/macros/s/AKfycbw9LFaA53jaYalg18uRvtmQXHGpH_vOWPpKQ63AVsg8tjb-tzqZQO-aLWWWFBRwPkedXQ/exec';
@@ -2950,7 +2607,7 @@ function blobB64(blob){
     fr.readAsDataURL(blob);
   });
 }
-
+ 
 /* ---------- Chargement paresseux des audios et images (Drive) ---------- */
 function fetchAudio(id){
   if(audioCache[id])return Promise.resolve(audioCache[id]);
@@ -3024,13 +2681,13 @@ function zoneImage(im){
   if(!im)return '';
   return '<div class="img" data-fid="'+esc(im.id)+'" data-nom="'+esc(im.name)+'"><p class="msg">Chargement de l\'image…</p></div>';
 }
-
+ 
 function zoneVideo(v){
   if(!v)return '';
   if(!v.id)return '<p class="msg">Vidéo introuvable : '+esc(v.name)+'</p>';
   return '<div class="vid"><button data-a="load-vid" data-fid="'+esc(v.id)+'">▶ Charger la vidéo</button> <span class="msg msgVid"></span></div>';
 }
-
+ 
 /* ---------- Sauvegarde de la progression (classeur Drive) ---------- */
 function vide(){return {envois:{},trans:{},reps:{},derniere:'',onglet:'1',maj:0}}
 var tSync=null;
@@ -3045,7 +2702,7 @@ function syncMaintenant(){
     .then(function(){setEtat('✔ Progression enregistrée','ok')})
     .catch(function(){setEtat('⚠ Non enregistré — nouvelle tentative…','err');clearTimeout(tSync);tSync=setTimeout(syncMaintenant,15000)});
 }
-
+ 
 /* ---------- Écran de connexion ---------- */
 function champ(id,lib,type,ac){return '<label>'+lib+'<input id="'+id+'" type="'+(type||'text')+'" autocomplete="'+(ac||'off')+'"'+(type==='password'?' maxlength="30"':'')+'></label>'}
 function ecranConnexion(msg,pre){
@@ -3119,11 +2776,11 @@ function connecte(u,creer,classe,souvenir){
     demarre();
   }).catch(function(e){if(souvenir==='auto'&&/incorrect|inscrits|inconnu/i.test(e.message))souvenirEfface();ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
 }
-
+ 
 /* ---------- Construction de l'interface ---------- */
 function demarre(){
   var h='<header><div class="entete"><div><h1>'+esc(TITRE)+'</h1><div class="qui">'+esc(USER.prenom+' '+USER.nom)+
-    ' · <a href="#" id="chg">changer d\'étudiant</a> · <a href="#" id="chgMdp">changer mon mot de passe</a> · <a href="#" id="deco">se déconnecter</a> · <span id="etat" class="etat"></span></div></div>'+
+    ' · <a href="#" id="chg">changer d\'étudiant</a> · <a href="#" id="chgMdp">changer mon mot de passe</a> · <span id="etat" class="etat"></span></div></div>'+
     MARQUE+'</div></header>';
   h+='<nav>';
   VOLETS.forEach(function(v){h+='<button data-onglet="'+v+'">'+esc(TITRE_REO[v])+'<small>Volet '+v+' : '+esc(TITRE_VOLET[v])+'</small></button>'});
@@ -3137,16 +2794,6 @@ function demarre(){
   h+='</main>'+PIED;
   $('#app').innerHTML=h;
   $('#chg').onclick=function(ev){ev.preventDefault();if(cur)arreteEnr();souvenirEfface();ecranConnexion()};
-    $('#deco').onclick=function(ev){
-    ev.preventDefault();
-    if(cur)arreteEnr();
-    var fin=function(){
-      clearTimeout(tSync);tSync=null;
-      souvenirEfface();USER=null;S=null;
-      ecranConnexion();
-    };
-    if(tSync){clearTimeout(tSync);tSync=null;syncMaintenant().then(fin,fin)}else fin();
-  };
   majToutes();[1,2,3,5].forEach(majProg);
   liaisonsVolet4();rempliSelect();precharge();chargeImages();
   $('#chgMdp').onclick=function(ev){ev.preventDefault();changeMdp()};
@@ -3171,7 +2818,7 @@ function montreOnglet(id){
   $$('nav button').forEach(function(b){b.classList.toggle('actif',b.dataset.onglet===S.onglet)});
   $$('.panneau').forEach(function(p){p.classList.toggle('actif',p.id==='p'+S.onglet)});
 }
-
+ 
 /* ---------- Volets 1 à 3 (enregistrement) et 5 (réponses écrites) ---------- */
 var BLOC_ORAL='<div class="oral"><b>🎙 Décrire à l\'oral</b>'+
   
@@ -3246,7 +2893,7 @@ function ecouteRetour(id,action,cls,t){
     au.addEventListener('loadedmetadata',joue,{once:true});au.load();
   }).catch(function(e){m.textContent='⚠ '+e.message});
 }
-
+ 
 /* ---------- Retours : côté professeur ---------- */
 function ligneRepere(t,txt){
   return '<div class="ctl repere" data-t="'+t+'"><button data-a="p-aller">⏱ '+temps(t)+'</button><input class="rTxt" style="flex:1;min-width:140px" placeholder="Erreur à signaler" value="'+esc(txt||'')+'"><button data-a="p-oter">✕</button></div>';
@@ -3342,7 +2989,7 @@ function setMsg(id,t,oral){
   var z=oral?($('.msgOral',c)||$('span.msg:not(.msgVid)',c)):$('span.msg:not(.msgOral):not(.msgVid)',c);
   if(z)z.textContent=t;
 }
-
+ 
 function demarreEnr(id){
   if(cur){alert('Un enregistrement est déjà en cours.');return}
   if(!navigator.mediaDevices||!window.MediaRecorder){alert('Votre navigateur ne permet pas l\'enregistrement. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.');return}
@@ -3367,7 +3014,7 @@ function demarreEnr(id){
   }).catch(function(e){alert('Micro inaccessible. Autorisez l\'accès au micro dans votre navigateur. ('+e.name+')')});
 }
 function arreteEnr(){if(cur&&cur.mr.state!=='inactive')cur.mr.stop()}
-
+ 
 // Le serveur nomme le fichier « NOM_Prenom volet X, énoncé N » (volet 5 : « description N »)
 function envoie(id){
   var r=REC[id];if(!r)return;
@@ -3396,7 +3043,7 @@ function saisieRep(z){
   S.reps[id]=repsDe(id);
   sauve();majCarte5(id);
 }
-
+ 
 /* ---------- Volet 4 : transcription ---------- */
 function panneau4(){
   return '<div class="consigne">'+riche(CONSIGNES[4]||'')+'</div><div class="prog" id="prog4"></div>'+
@@ -3494,7 +3141,7 @@ function navAudio(d){
   var sel=$('#selAudio'),i=sel.selectedIndex+d;
   if(i>=0&&i<sel.options.length){sel.selectedIndex=i;choisis(sel.value)}
 }
-
+ 
 /* ---------- Rappels ---------- */
 function panneauRappels(){
   var h='<div class="consigne">'+riche(CONSIGNES.R||'')+'</div>';
@@ -3505,7 +3152,7 @@ function panneauRappels(){
   });
   return h;
 }
-
+ 
 /* ---------- Espace Professeur ---------- */
 function panneauProf(){
   return '<div id="profLogin"><label>Mot de passe enseignant <input type="password" id="profMdp"></label> '+
@@ -3776,7 +3423,7 @@ function profCsv(){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='notes_labo_reo.csv';document.body.appendChild(a);a.click();a.remove();
 }
-
+ 
 /* ---------- Clics et saisies ---------- */
 document.addEventListener('input',function(ev){
   if(ev.target.matches&&ev.target.matches('textarea.rep'))saisieRep(ev.target);
@@ -3811,7 +3458,7 @@ document.addEventListener('click',function(ev){
   else if(a==='prof-suppr')profSupprime(+b.dataset.i);
   else if(a==='prof-refresh')profCharge(PROF.mdp).then(profAccueil).catch(function(e){alert(e.message)});
 });
-
+ 
 /* ---------- Démarrage ---------- */
 var CLE_SOUVENIR='reoSouvenir';
 function souvenirLis(){
