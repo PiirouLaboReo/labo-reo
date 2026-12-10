@@ -2406,14 +2406,6 @@ button.primaire{background:linear-gradient(135deg,#5cc8ff,#3b82f6);box-shadow:0 
 nav button.actif{box-shadow:inset 0 -2px 0 var(--accent)}
 select option{background:#0f1d30;color:#e6eef8}
 </style>
-<style id="correctif-defilement">
-.choixApp{position:absolute!important;top:8px;right:10px}
-nav{position:static!important;top:auto!important}
-</style>
-<style id="ajouts-labo">
-.login label.souv{display:flex;align-items:center;gap:8px;font-weight:400}
-.login label.souv input{width:auto;margin:0}
-</style>
 </head>
 <body>
  
@@ -2515,7 +2507,7 @@ function riche(s){
 // "dossier" = nom du dossier dans Rappels (sans accents, minuscules).
 var VOYELLES='aeiou';
 var GRILLE_SONS=[
-  {dossier:'areo',titre:'Te āreo (noa)',car:['a','e','i','o','u']},
+  {dossier:'voyelles',titre:'Te āreo (noa)',car:['a','e','i','o','u']},
   {dossier:'tui',titre:'Tuì',car:['à','è','ì','ò','ù']},
   {dossier:'taumi',titre:'Tāumi',car:['ā','ē','ī','ō','ū']},
   {dossier:'tafare',titre:'Tāfare',car:['â','ê','î','ô','û']}
@@ -2712,7 +2704,7 @@ function ecranConnexion(msg,pre){
     champ('lNom','Nom','text','family-name')+champ('lPrenom','Prénom','text','given-name')+
     (neuf?champ('lClasse','Code de classe')+champ('lPin','Nouveau mot de passe (4 caractères minimum)','password','new-password')+champ('lPin2','Confirmez le mot de passe','password','new-password')
          :champ('lPin','Mot de passe','password','current-password'))+
-    '<label class="souv"><input type="checkbox" id="lSouvenir"> Se souvenir de moi (30 jours)</label>'+'<button type="button" class="primaire" id="lBtn">'+(neuf?'Créer mon accès':'Entrer')+'</button><p class="msg" id="lMsg">'+esc(msg||'')+'</p>'+
+    '<button type="button" class="primaire" id="lBtn">'+(neuf?'Créer mon accès':'Entrer')+'</button><p class="msg" id="lMsg">'+esc(msg||'')+'</p>'+
     '<div><button type="button" class="lien" id="lBascule">'+(neuf?'← J\'ai déjà un mot de passe':'Première connexion ? Cliquez ici')+'</button></div>'+
     '<div><button type="button" class="lien" id="lProf">🔒 Espace enseignant formateur</button></div>'+
     '<p class="msg">Usage réservé aux étudiants inscrits. Reproduction et partage interdits.</p></div>'+PIED;
@@ -2728,7 +2720,7 @@ function ecranConnexion(msg,pre){
       if(!classe){$('#lMsg').textContent='Saisissez le code de classe.';return}
       if(u.pin!==$('#lPin2').value.trim()){$('#lMsg').textContent='Les deux mots de passe ne correspondent pas.';return}
     }
-    connecte(u,neuf,classe,$('#lSouvenir').checked);
+    connecte(u,neuf,classe);
   }
   $('#lBtn').addEventListener('click',valide);
   $$('.login input').forEach(function(i){i.addEventListener('keydown',function(ev){if(ev.key==='Enter')valide()})});
@@ -2756,7 +2748,7 @@ function prepareContenu(c){
   CONSIGNES.R=(c.rappels&&c.rappels.consigne)||'';
 }
 // Un seul appel au lancement : progression + contenu + liste des audios
-function connecte(u,creer,classe,souvenir){
+function connecte(u,creer,classe){
   USER=u;S=vide();NOTES_ETU=null;
   $('#lBtn').disabled=true;
   $('#lMsg').textContent='Chargement depuis Google Drive…';
@@ -2765,16 +2757,14 @@ function connecte(u,creer,classe,souvenir){
       ecranConnexion('',{nom:u.nom,prenom:u.prenom,nouveau:true});
       return;
     }
-    if(souvenir===true)souvenirEcris(u);else if(souvenir!=='auto')souvenirEfface();
     S=Object.assign(vide(),j.etat||{});
-
     S.envois=S.envois||{};S.trans=S.trans||{};S.reps=S.reps||{};
     NOTES_ETU=j.notes||null;
     RETOURS=j.retours||{};
     AUDIOS=j.audios||[];
     prepareContenu(j.contenu||{});
     demarre();
-  }).catch(function(e){if(souvenir==='auto'&&/incorrect|inscrits|inconnu/i.test(e.message))souvenirEfface();ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
+  }).catch(function(e){ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
 }
  
 /* ---------- Construction de l'interface ---------- */
@@ -2793,7 +2783,7 @@ function demarre(){
   h+='<section class="panneau" id="pR">'+panneauRappels()+'</section>';
   h+='</main>'+PIED;
   $('#app').innerHTML=h;
-  $('#chg').onclick=function(ev){ev.preventDefault();if(cur)arreteEnr();souvenirEfface();ecranConnexion()};
+  $('#chg').onclick=function(ev){ev.preventDefault();if(cur)arreteEnr();ecranConnexion()};
   majToutes();[1,2,3,5].forEach(majProg);
   liaisonsVolet4();rempliSelect();precharge();chargeImages();
   $('#chgMdp').onclick=function(ev){ev.preventDefault();changeMdp()};
@@ -2804,7 +2794,7 @@ function changeMdp(){
   var n=prompt('Nouveau mot de passe (4 à 30 caractères) :');if(n===null)return;n=n.trim();
   if(n.length<4||n.length>30){alert('Le mot de passe doit contenir 4 à 30 caractères.');return}
   if((prompt('Confirmez le nouveau mot de passe :')||'').trim()!==n){alert('Les deux saisies ne correspondent pas.');return}
-  postEtu({action:'change_mdp',nom:USER.nom,prenom:USER.prenom,nouveau:n}).then(function(){USER.pin=n;souvenirMajPin(n);alert('Mot de passe modifié.')}).catch(function(e){alert(e.message)});
+  postEtu({action:'change_mdp',nom:USER.nom,prenom:USER.prenom,nouveau:n}).then(function(){USER.pin=n;alert('Mot de passe modifié.')}).catch(function(e){alert(e.message)});
 }
 function bandeauNote(){
   var n=NOTES_ETU,h='<div class="note"><b>Vos notes :</b> ';
@@ -3162,7 +3152,7 @@ function panneauProf(){
 var VUE='inscrits';
 function profCharge(mdp){
   return post({action:'prof_liste',mdp:mdp}).then(function(r){
-    PROF={mdp:mdp,etudiants:r.etudiants||[],corriges:r.corriges||{},dispo:r.dispo||[],inscrits:r.inscrits||[],code:r.codeClasse||'',retires:r.retires||[]};
+    PROF={mdp:mdp,etudiants:r.etudiants||[],corriges:r.corriges||{},dispo:r.dispo||[],inscrits:r.inscrits||[],code:r.codeClasse||''};
     AUDIOS_PROF=r.audios||[];prepareContenu(r.contenu||{});
   });
 }
@@ -3170,12 +3160,12 @@ function profEntrer(){
   var m=$('#profMsg');m.textContent='Chargement…';
   profCharge($('#profMdp').value).then(function(){m.textContent='';$('#profLogin').hidden=true;VUE='inscrits';profAccueil()}).catch(function(e){m.textContent='⚠ '+e.message});
 }
-function profAccueil(){if(VUE==='suivi')profListe();else if(VUE==='apercu')profApercu();else profInscrits()}
+function profAccueil(){if(VUE==='suivi')profListe();else profInscrits()}
 function enTeteProf(){
   function b(v,t){return '<button data-a="prof-vue" data-v="'+v+'"'+(VUE===v?' class="primaire"':'')+'>'+t+'</button>'}
   return '<div class="card"><h3>🔑 Code de classe</h3><div class="grand">'+esc(PROF.code)+'</div>'+
     '<div class="ctl"><button class="primaire" data-a="prof-copier">📋 Copier le message d\'invitation</button><button data-a="prof-code">↻ Nouveau code</button><span class="msg" id="codeMsg"></span></div></div>'+
-    '<div class="ctl">'+b('apercu','📊 Vue d\'ensemble')+b('inscrits','👥 Inscrits ('+PROF.inscrits.length+')')+b('suivi','📝 Suivi et notes')+'<button data-a="prof-refresh">↻ Actualiser</button></div>';
+    '<div class="ctl">'+b('inscrits','👥 Inscrits ('+PROF.inscrits.length+')')+b('suivi','📝 Suivi et notes')+'<button data-a="prof-refresh">↻ Actualiser</button></div>';
 }
 function profInscrits(){
   var l=PROF.inscrits.slice().sort(function(a,b){return (a.nom+' '+a.prenom).localeCompare(b.nom+' '+b.prenom,'fr')});
@@ -3188,8 +3178,7 @@ function profInscrits(){
       '<span>'+(x.compte?'<button data-a="prof-mdp" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'" title="Réinitialiser le mot de passe">🔑</button> ':'')+
       '<button data-a="prof-retirer" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'">✕ Retirer</button></span></div>';
   });
-  h+='</div>'+blocRetires();
-  $('#profZone').innerHTML=h;
+  $('#profZone').innerHTML=h+'</div>';
   $('#iCherche').addEventListener('input',function(){var q=norm(this.value);$$('.ligne').forEach(function(z){z.style.display=norm(z.firstChild.textContent).indexOf(q)>-1?'':'none'})});
 }
 function profAjoute(liste){
@@ -3210,11 +3199,8 @@ function actionInscrits(a,b){
   else if(a==='prof-ajout')profAjoute([{nom:$('#iNom').value.trim(),prenom:$('#iPrenom').value.trim()}]);
   else if(a==='prof-ajouts')profAjoute(lisListe($('#iListe').value));
   else if(a==='prof-retirer'){
-    if(!confirm('Retirer '+d.prenom+' '+d.nom+' de la liste ?\nSon accès est bloqué et TOUTES ses données (travaux, notes, enregistrements) sont supprimées.\nElles restent récupérables pendant 30 jours.'))return;
-    post({action:'prof_desinscrire',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(j){PROF.inscrits=j.inscrits;PROF.retires=j.retires||[];profInscrits()}).catch(function(e){alert(e.message)});
-  }else if(a==='prof-restaurer'){
-    if(!confirm('Restaurer '+d.prenom+' '+d.nom+' avec toutes ses données ?'))return;
-    post({action:'prof_restaurer',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
+    if(!confirm('Retirer '+d.prenom+' '+d.nom+' de la liste ? Son accès est bloqué, ses travaux sont conservés.'))return;
+    post({action:'prof_desinscrire',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(j){PROF.inscrits=j.inscrits;profInscrits()}).catch(function(e){alert(e.message)});
   }else if(a==='prof-mdp'){
     if(!confirm('Réinitialiser le mot de passe de '+d.prenom+' '+d.nom+' ? Il en choisira un nouveau avec le code de classe.'))return;
     post({action:'prof_reset',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
@@ -3247,7 +3233,7 @@ function moyenne(n){
 function profListe(){
   var l=PROF.etudiants.slice().sort(function(a,b){return (a.nom+a.prenom).localeCompare(b.nom+b.prenom)});
   var h=enTeteProf()+'<div class="ctl"><b>'+l.length+' étudiant(s)</b><button data-a="prof-csv">Exporter les notes (CSV)</button></div><div class="defile">';
-  h+='<table><tr><th>Étudiant</th><th>Volet 1</th><th>Volet 2</th><th>Volet 3</th><th>Volet 4</th><th>Volet 5</th><th>Dernière activité</th><th>Moyenne</th><th></th></tr>';
+  h+='<table><tr><th>Étudiant</th><th>V1</th><th>V2</th><th>V3</th><th>V4</th><th>V5</th><th>Dernière activité</th><th>Moyenne</th><th></th></tr>';
   l.forEach(function(et){
     var c=compte(et),n=et.notes||{};
     h+='<tr><td>'+esc(et.nom+' '+et.prenom)+'</td>'+
@@ -3259,83 +3245,6 @@ function profListe(){
   });
   $('#profZone').innerHTML=h+'</table></div>';
 }
-// Un seul envoi par exercice (le plus récent)
-function derniersEnvois(et){
-  var vus={},l=[];
-  (et.envois||[]).slice().sort(function(a,b){return new Date(b.date)-new Date(a.date)}).forEach(function(e){
-    if(!vus[e.exId]){vus[e.exId]=1;l.push(e)}
-  });
-  return l;
-}
-// Étudiants retirés depuis moins de 30 jours
-function blocRetires(){
-  var l=PROF.retires||[];
-  if(!l.length)return '';
-  var h='<div class="card"><h3>🗄 Retirés récemment</h3><p class="msg">Leurs données sont conservées 30 jours, puis supprimées définitivement.</p>';
-  l.forEach(function(x){
-    h+='<div class="ctl" style="justify-content:space-between"><span><b>'+esc(x.nom)+'</b> '+esc(x.prenom)+'<br><span class="msg">retiré le '+dateCourte(x.date)+' · restaurable jusqu\'au '+dateCourte(x.expire)+'</span></span>'+
-      '<button data-a="prof-restaurer" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'">↩ Restaurer</button></div>';
-  });
-  return h+'</div>';
-}
-// Vue d'ensemble de ce qui a été fait
-function profApercu(){
-  var E=PROF.etudiants,nbIns=Math.max(PROF.inscrits.length,E.length);
-  var envV={1:0,2:0,3:0,4:0,5:0},actV={1:0,2:0,3:0,4:0,5:0},attente=[],tous=[];
-  E.forEach(function(et,idx){
-    var ex={},act={};
-    derniersEnvois(et).forEach(function(e){
-      var v=+e.volet;if(!(v>=1&&v<=5))return;
-      var k=v+'|'+String(e.exId).replace(/-oral$/,'');
-      if(!ex[k]){ex[k]=1;envV[v]++}
-      act[v]=1;
-      tous.push({i:idx,e:e});
-      if(v<=4&&!/-oral$/.test(String(e.exId))){
-        var r=(et.retours||{})[e.exId];
-        if(!r||new Date(e.date).getTime()>r.date)attente.push({i:idx,e:e});
-      }
-    });
-    Object.keys(act).forEach(function(v){actV[v]++});
-  });
-  var totalEnvois=0;VOLETS.forEach(function(v){totalEnvois+=envV[v]});
-  var connectes=PROF.inscrits.filter(function(x){return x.compte}).length;
-  tous.sort(function(a,b){return new Date(b.e.date)-new Date(a.e.date)});
-  attente.sort(function(a,b){return new Date(a.e.date)-new Date(b.e.date)});
-  function tuile(n,t){return '<div class="card" style="flex:1 1 150px;margin:0;text-align:center"><div class="grand" style="font-size:1.7rem;letter-spacing:0">'+n+'</div><div class="msg">'+t+'</div></div>'}
-  var h=enTeteProf()+'<div class="ctl" style="align-items:stretch">'+
-    tuile(PROF.inscrits.length,'inscrit(s) · '+connectes+' connecté(s)')+
-    tuile(totalEnvois,'envoi(s) reçu(s)')+
-    tuile(attente.length,'à corriger')+
-    tuile(tous.length?dateCourte(tous[0].e.date):'—','dernier envoi')+'</div>';
-  h+='<div class="card"><h3>Avancement par volet</h3>';
-  VOLETS.forEach(function(v){
-    var nbEx=(v===4?AUDIOS_PROF.length:totalVolet(v)),poss=nbEx*nbIns,pct=poss?Math.min(100,Math.round(100*envV[v]/poss)):0;
-    h+='<div style="margin:12px 0"><b>Volet '+v+'</b> — '+esc(TITRE_VOLET[v])+
-      '<div class="msg">'+envV[v]+' envoi(s) sur '+poss+' possibles ('+pct+' %) · '+actV[v]+' étudiant(s) sur '+nbIns+' ont commencé</div>'+
-      '<div class="barre"><i style="width:'+pct+'%"></i></div></div>';
-  });
-  h+='</div>';
-  h+='<div class="card"><h3>À corriger ('+attente.length+')</h3>';
-  if(!attente.length)h+='<p class="msg">Rien à corriger ✔ (volets 1 à 4)</p>';
-  attente.slice(0,30).forEach(function(x){
-    var et=E[x.i];
-    h+='<div class="ctl" style="justify-content:space-between"><span><b>'+esc(et.nom+' '+et.prenom)+'</b> — Volet '+esc(x.e.volet)+' : '+esc(x.e.titre)+' <span class="msg">('+dateCourte(x.e.date)+')</span></span><button data-a="prof-detail" data-i="'+x.i+'">Ouvrir</button></div>';
-  });
-  if(attente.length>30)h+='<p class="msg">… et '+(attente.length-30)+' autre(s) : voir « Suivi et notes ».</p>';
-  h+='</div>';
-  h+='<div class="card"><h3>Derniers envois</h3>';
-  if(!tous.length)h+='<p class="msg">Aucun envoi pour le moment.</p>';
-  tous.slice(0,10).forEach(function(x){
-    var et=E[x.i];
-    h+='<div class="ctl" style="justify-content:space-between"><span><b>'+esc(et.nom+' '+et.prenom)+'</b> — Volet '+esc(x.e.volet)+' : '+esc(x.e.titre)+'</span><span class="msg">'+dateCourte(x.e.date)+'</span></div>';
-  });
-  h+='</div>';
-  var actifs={};E.forEach(function(et){if((et.envois||[]).length)actifs[norm(et.nom+' '+et.prenom)]=1});
-  var rien=PROF.inscrits.filter(function(x){return !actifs[norm(x.nom+' '+x.prenom)]});
-  h+='<div class="card"><h3>Pas encore d\'envoi ('+rien.length+')</h3>'+
-    (rien.length?'<p>'+rien.map(function(x){return esc(x.nom+' '+x.prenom)}).join(' · ')+'</p>':'<p class="msg">Tous les inscrits ont envoyé au moins un travail ✔</p>')+'</div>';
-  $('#profZone').innerHTML=h;
-}
 function profDetail(i){
   var et=PROF.etudiants[i],n=et.notes||{};
   var h='<div class="ctl"><button data-a="prof-retour">← Liste</button><b style="font-size:1.1rem">'+esc(et.prenom+' '+et.nom)+'</b></div>';
@@ -3343,17 +3252,12 @@ function profDetail(i){
   var vus={},dern=[];
   (et.envois||[]).slice().sort(function(a,b){return new Date(b.date)-new Date(a.date)}).forEach(function(e){if(!vus[e.exId]){vus[e.exId]=1;dern.push(e)}});
   if(!dern.length)h+='<p class="msg">Aucun envoi.</p>';
-  VOLETS.forEach(function(vol){
-    var groupe=dern.filter(function(e){return +e.volet===vol}).sort(function(a,b){return new Date(a.date)-new Date(b.date)});
-    if(!groupe.length)return;
-    h+='<h4 style="margin:18px 0 6px">Volet '+vol+' — '+esc(TITRE_VOLET[vol])+' <span class="msg">('+groupe.length+')</span></h4>';
-    groupe.forEach(function(e){
-      var v=+e.volet,oral=/-oral$/.test(String(e.exId)),audio=(v===1||v===2||v===3||oral);
-      h+='<div class="ctl"><span>'+(v===4?'📄 Transcription envoyée : ':(oral?'🎙 Description orale : ':(v===5?'📄 Réponses envoyées : ':'')))+esc(e.titre)+' <span class="msg">('+dateCourte(e.date)+')</span></span>'+
-        (audio?'<button data-a="prof-play" data-fid="'+esc(e.id)+'">▶ Écouter</button>':'')+
-        (e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir dans Drive</a>':'')+'</div>';
-      if(v<=4&&!oral)h+=blocRetour(i,e);
-    });
+  dern.forEach(function(e){
+    var v=+e.volet,oral=/-oral$/.test(String(e.exId)),audio=(v===1||v===2||v===3||oral);
+    h+='<div class="ctl"><span><b>V'+esc(e.volet)+'</b> — '+(v===4?'📄 Transcription envoyée : ':(oral?'🎙 Description orale : ':(v===5?'📄 Réponses envoyées : ':'')))+esc(e.titre)+' <span class="msg">('+dateCourte(e.date)+')</span></span>'+
+      (audio?'<button data-a="prof-play" data-fid="'+esc(e.id)+'">▶ Écouter</button>':'')+
+      (e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir dans Drive</a>':'')+'</div>';
+    if(v<=4&&!oral)h+=blocRetour(i,e);
   });
   h+='<audio controls id="profAud" hidden></audio><div class="msg" id="profAudMsg"></div>';
   h+='<h3>Transcriptions</h3>';
@@ -3441,7 +3345,7 @@ document.addEventListener('click',function(ev){
   else if(a==='next')navAudio(1);
   else if(a==='refresh')chargeListeAudios();
   else if(a==='prof-entrer')profEntrer();
-  else if(/^prof-(vue|ajouts?|retirer|restaurer|mdp|code|copier)$/.test(a))actionInscrits(a,b);
+  else if(/^prof-(vue|ajouts?|retirer|mdp|code|copier)$/.test(a))actionInscrits(a,b);
   else if(a==='prof-detail')profDetail(+b.dataset.i);
   else if(a==='prof-retour')profListe();
   else if(a==='prof-note')profNote(+b.dataset.i);
@@ -3460,27 +3364,7 @@ document.addEventListener('click',function(ev){
 });
  
 /* ---------- Démarrage ---------- */
-var CLE_SOUVENIR='reoSouvenir';
-function souvenirLis(){
-  try{
-    var o=JSON.parse(localStorage.getItem(CLE_SOUVENIR)||'null');
-    if(o&&o.nom&&o.prenom&&o.pin&&o.exp>Date.now())return o;
-    localStorage.removeItem(CLE_SOUVENIR);
-  }catch(e){}
-  return null;
-}
-function souvenirEcris(u){
-  try{localStorage.setItem(CLE_SOUVENIR,JSON.stringify({nom:u.nom,prenom:u.prenom,pin:u.pin,exp:Date.now()+30*24*3600*1000}))}catch(e){}
-}
-function souvenirEfface(){try{localStorage.removeItem(CLE_SOUVENIR)}catch(e){}}
-function souvenirMajPin(pin){
-  try{var o=JSON.parse(localStorage.getItem(CLE_SOUVENIR)||'null');if(o){o.pin=pin;localStorage.setItem(CLE_SOUVENIR,JSON.stringify(o))}}catch(e){}
-}
-var sv=souvenirLis();
-if(sv){
-  ecranConnexion('Connexion automatique…',{nom:sv.nom,prenom:sv.prenom});
-  connecte({nom:sv.nom,prenom:sv.prenom,pin:sv.pin},false,'','auto');
-}else ecranConnexion();
+ecranConnexion();
 appliqueTheme(themeCourant());
 })();
 </script>
