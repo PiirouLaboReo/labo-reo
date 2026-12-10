@@ -3836,5 +3836,29 @@ if(sv){
 appliqueTheme(themeCourant());
 })();
 </script>
+<style>
+.choixApp summary{cursor:pointer;list-style:none;background:#fff;color:#18191B;border:1px solid #999;border-radius:8px;padding:4px 10px;text-align:right}
+.menuConf{position:absolute;right:0;top:110%;display:flex;flex-direction:column;gap:8px;width:230px;padding:10px;background:#fff;color:#18191B;border:1px solid #999;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.menuConf button{background:#fff!important;color:#18191B!important;border:1px solid #999!important}
+</style>
+<script>
+/* Menu Configuration */
+(function(){
+  var menu=document.createElement('details');
+  menu.innerHTML='<summary>⚙ Configuration</summary><div class="menuConf"><span>Apparence</span><button type="button" id="confMdp">🔑 Changer mon mot de passe</button></div>';
+  document.querySelector('.choixApp').appendChild(menu);
+  var bouton=document.getElementById('confMdp');
+  bouton.parentNode.insertBefore(document.getElementById('choixTheme'),bouton);
+  bouton.onclick=function(){menu.open=false;document.getElementById('chgMdp').click()};
+  function maj(){
+    var lien=document.getElementById('chgMdp');
+    bouton.hidden=!lien;
+    if(lien&&!lien.hidden){lien.hidden=true;lien.nextSibling.textContent=''}
+  }
+  new MutationObserver(maj).observe(document.getElementById('app'),{childList:true});
+  maj();
+  document.addEventListener('click',function(e){if(!menu.contains(e.target))menu.open=false});
+})();
+</script>
 </body>
 </html>
