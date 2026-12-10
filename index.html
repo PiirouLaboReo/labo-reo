@@ -8,6 +8,7 @@
 <meta property="og:description" content="Exercices de Reo Māòhi en ligne">
 <meta property="og:url" content="https://piiroulaboreo.github.io/labo-reo/">
 <meta property="og:type" content="website">
+<link rel="icon" href="data:,">
 <style id="sel-theme">
 /* Sélecteur d'apparence (pied de page) – valable pour toutes les apparences */
 .choixApp{position:fixed;top:8px;right:10px;z-index:100;display:flex;align-items:center;gap:6px;font-size:.8rem}
@@ -42,7 +43,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;
   background:var(--fond);color:var(--texte);line-height:1.6}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h3,.txt,summary{font-family:Georgia,"Times New Roman",serif}
- 
+
 /* En-tête */
 header{background:linear-gradient(135deg,#16304f,var(--bleu));color:#fff;padding:14px 22px;border-bottom:3px solid var(--or)}
 .entete{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -53,7 +54,7 @@ header h1{margin:0;font-size:1.3rem;font-weight:600;letter-spacing:.3px}
 .etat.ok{color:#bfe6d2}.etat.err{color:#f5cfca}
 .marque{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.35rem;font-weight:bold;letter-spacing:1px;color:#fff;white-space:nowrap}
 .marque img{height:38px;width:auto;display:block}
- 
+
 /* Onglets */
 nav{display:flex;flex-wrap:wrap;gap:6px;background:#e6edf4;padding:10px 14px;border-bottom:1px solid var(--bord)}
 nav button{flex:1 1 120px;border:1px solid var(--bord);background:#fff;padding:9px 6px;font:inherit;font-weight:600;cursor:pointer;border-radius:8px;color:var(--bleu);transition:background .15s,box-shadow .15s}
@@ -61,7 +62,7 @@ nav button:hover{background:#f0f5fa}
 nav button small{display:block;font-weight:normal;color:var(--gris);font-size:.76rem}
 nav button.actif{background:var(--bleu);color:#fff;border-color:var(--bleu);box-shadow:0 2px 6px rgba(31,58,95,.25)}
 nav button.actif small{color:#cfdcea}
- 
+
 main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .panneau{display:none}.panneau.actif{display:block}
 .consigne{background:var(--sable);border-left:4px solid var(--or);padding:10px 14px;margin-bottom:14px;border-radius:6px}
@@ -69,7 +70,7 @@ main{width:100%;max-width:880px;margin:0 auto;padding:18px 14px;flex:1}
 .prog{margin:6px 0 16px;font-size:.88rem;color:var(--gris)}
 .barre{height:7px;background:#dde6ee;border-radius:5px;overflow:hidden;margin-top:5px}
 .barre i{display:block;height:100%;background:var(--bleu2);width:0;transition:width .3s}
- 
+
 /* Cartes */
 .card{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(31,58,95,.06)}
 .card.fait{border-color:var(--ok);border-left:4px solid var(--ok)}
@@ -97,7 +98,7 @@ select,input{font:inherit;padding:8px;border:1px solid var(--bord);border-radius
 details.fiche{background:#fff;border:1px solid var(--bord);border-radius:10px;margin-bottom:10px;padding:10px 14px}
 details.fiche summary{cursor:pointer;font-weight:bold;color:var(--bleu)}
 details.fiche[open] summary{margin-bottom:8px}
- 
+
 /* Connexion */
 .login{width:calc(100% - 28px);max-width:400px;margin:48px auto;background:#fff;padding:28px;border-radius:14px;border:1px solid var(--bord);box-shadow:0 6px 24px rgba(31,58,95,.10);border-top:4px solid var(--bleu)}
 .login h1{color:var(--bleu);font-size:1.4rem;margin:0 0 6px}
@@ -105,7 +106,7 @@ details.fiche[open] summary{margin-bottom:8px}
 .login .marque img{height:30px}
 .login label,#profLogin label{display:block;margin:10px 0}
 .login input{width:100%}
- 
+
 /* Tableaux et espace professeur */
 table{width:100%;border-collapse:collapse;background:#fff;font-size:.93rem;border-radius:8px;overflow:hidden}
 th,td{border:1px solid var(--bord);padding:7px 9px;text-align:left}
@@ -114,11 +115,11 @@ th{background:#e6edf4;color:var(--bleu)}
 .trans{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--bord);padding:8px;border-radius:8px;margin:4px 0 12px}
 .grille{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .grille label{flex:1 1 110px}.grille input{width:100%}
- 
+
 /* Pied de page */
 .pied{background:#16304f;color:#cfdcea;text-align:center;padding:16px 14px;font-size:.85rem;border-top:3px solid var(--or);margin-top:24px}
 .pied em{display:block;margin-top:3px;font-family:Georgia,serif;color:#e6d3a8;letter-spacing:.5px}
- 
+
 @media (max-width:560px){
   .entete{flex-direction:column;align-items:flex-start;gap:8px}
   .marque{font-size:1.15rem}
@@ -2756,39 +2757,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else demarre();
 })();
 </script>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
-<link rel="apple-touch-icon" href="icone-180.png">
-<meta name="apple-mobile-web-app-title" content="Reo Māòhi">
-<script>
-/* ===== Application installable (PWA) ===== */
-(function(){
-  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
-  var demande=null;
-  var installee=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  // Le bouton « Installer » n'apparaît que sur l'écran de connexion
-  function bouton(){
-    var zone=document.querySelector('#app .login'),b=document.getElementById('installer');
-    if(!zone||installee||(!demande&&!ios)){if(b)b.remove();return}
-    if(b)return;
-    b=document.createElement('button');b.type='button';b.id='installer';b.className='lien';
-    b.textContent="📲 Installer l'application";
-    b.onclick=function(){
-      if(demande){demande.prompt();demande=null;b.remove()}
-      else alert("Dans Safari : touchez le bouton Partager, puis « Sur l'écran d'accueil ».");
-    };
-    zone.appendChild(b);
-  }
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();demande=e;bouton()});
-  document.addEventListener('DOMContentLoaded',function(){
-    new MutationObserver(bouton).observe(document.getElementById('app'),{childList:true});bouton();
-  });
-})();
-</script>
 </head>
 <body>
- 
+
 <!-- ==================================================================== -->
 <!--  RÉGLAGES — à modifier avec le Bloc-notes                             -->
 <!-- ==================================================================== -->
@@ -2798,7 +2769,7 @@ else demarre();
   le dossier Drive. Les textes se modifient dans les fichiers exercices.txt
   des dossiers « Volet 1 » à « Volet 5 » et rappels.txt du dossier « Rappels ».
   Il n'y a plus de contenu à écrire dans ce fichier.
- 
+
   data-titre          : titre affiché en haut de la page
   data-reo1..5        : nom en reo affiché en gras sur les onglets
   data-volet1..5      : sous-titre affiché sous le nom (après « Volet N : »)
@@ -2817,13 +2788,13 @@ else demarre();
      data-volet4="la transcription"
      data-volet5="la description"
      data-rappels="Rappels"></div>
- 
+
 <div id="app"></div>
- 
+
 <script>
 (function(){
 'use strict';
- 
+
 /* ---------- Affichage des erreurs ---------- */
 window.addEventListener('error',function(ev){
   var b=document.getElementById('erreurJs');
@@ -2832,7 +2803,7 @@ window.addEventListener('error',function(ev){
     document.body.appendChild(b)}
   b.textContent='Erreur : '+(ev.message||'inconnue')+' (ligne '+(ev.lineno||'?')+')';
 });
- 
+
 /* ---------- Outils ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -2843,7 +2814,7 @@ var TITRE_VOLET={1:R.volet1||'Énoncés',2:R.volet2||'Paragraphes',3:R.volet3||'
 var TITRE_REO={1:R.reo1||'Volet 1',2:R.reo2||'Volet 2',3:R.reo3||'Volet 3',4:R.reo4||'Volet 4',5:R.reo5||'Volet 5'};
 var VOLETS=[1,2,3,4,5];
 document.title=TITRE;
- 
+
 /* ---------- Marque Piirou (en-tête et pied de page) ---------- */
 // Pour afficher un logo à la place du texte :
 // var MARQUE='<div class="marque"><img src="data:image/png;base64,..." alt="Piirou"></div>';
@@ -2867,7 +2838,7 @@ barreApp.innerHTML='<label for="choixTheme">Apparence</label><select id="choixTh
 document.body.insertBefore(barreApp,document.body.firstChild);
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='choixTheme')appliqueTheme(e.target.value)});
 appliqueTheme(themeCourant());
- 
+
 function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function riche(s){
@@ -2946,7 +2917,7 @@ document.addEventListener('toggle',function(ev){
 function dateCourte(t){return new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function hash(s){var x=0;s=String(s);for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x}
- 
+
 /* ---------- Données ---------- */
 var TEXTES=[], RAPPELS=[], CONSIGNES={};
 var SONS={};
@@ -2954,7 +2925,7 @@ var USER=null, S=null, PROF=null, NOTES_ETU=null;
 var RETOURS={};
 var REC={}, cur=null, AUDIOS=[], AUDIOS_PROF=[];
 var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={};
- 
+
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
 var API='https://script.google.com/macros/s/AKfycbw9LFaA53jaYalg18uRvtmQXHGpH_vOWPpKQ63AVsg8tjb-tzqZQO-aLWWWFBRwPkedXQ/exec';
@@ -2979,7 +2950,7 @@ function blobB64(blob){
     fr.readAsDataURL(blob);
   });
 }
- 
+
 /* ---------- Chargement paresseux des audios et images (Drive) ---------- */
 function fetchAudio(id){
   if(audioCache[id])return Promise.resolve(audioCache[id]);
@@ -3053,13 +3024,13 @@ function zoneImage(im){
   if(!im)return '';
   return '<div class="img" data-fid="'+esc(im.id)+'" data-nom="'+esc(im.name)+'"><p class="msg">Chargement de l\'image…</p></div>';
 }
- 
+
 function zoneVideo(v){
   if(!v)return '';
   if(!v.id)return '<p class="msg">Vidéo introuvable : '+esc(v.name)+'</p>';
   return '<div class="vid"><button data-a="load-vid" data-fid="'+esc(v.id)+'">▶ Charger la vidéo</button> <span class="msg msgVid"></span></div>';
 }
- 
+
 /* ---------- Sauvegarde de la progression (classeur Drive) ---------- */
 function vide(){return {envois:{},trans:{},reps:{},derniere:'',onglet:'1',maj:0}}
 var tSync=null;
@@ -3074,7 +3045,7 @@ function syncMaintenant(){
     .then(function(){setEtat('✔ Progression enregistrée','ok')})
     .catch(function(){setEtat('⚠ Non enregistré — nouvelle tentative…','err');clearTimeout(tSync);tSync=setTimeout(syncMaintenant,15000)});
 }
- 
+
 /* ---------- Écran de connexion ---------- */
 function champ(id,lib,type,ac){return '<label>'+lib+'<input id="'+id+'" type="'+(type||'text')+'" autocomplete="'+(ac||'off')+'"'+(type==='password'?' maxlength="30"':'')+'></label>'}
 function ecranConnexion(msg,pre){
@@ -3148,7 +3119,7 @@ function connecte(u,creer,classe,souvenir){
     demarre();
   }).catch(function(e){if(souvenir==='auto'&&/incorrect|inscrits|inconnu/i.test(e.message))souvenirEfface();ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
 }
- 
+
 /* ---------- Construction de l'interface ---------- */
 function demarre(){
   var h='<header><div class="entete"><div><h1>'+esc(TITRE)+'</h1><div class="qui">'+esc(USER.prenom+' '+USER.nom)+
@@ -3200,7 +3171,7 @@ function montreOnglet(id){
   $$('nav button').forEach(function(b){b.classList.toggle('actif',b.dataset.onglet===S.onglet)});
   $$('.panneau').forEach(function(p){p.classList.toggle('actif',p.id==='p'+S.onglet)});
 }
- 
+
 /* ---------- Volets 1 à 3 (enregistrement) et 5 (réponses écrites) ---------- */
 var BLOC_ORAL='<div class="oral"><b>🎙 Décrire à l\'oral</b>'+
   
@@ -3275,7 +3246,7 @@ function ecouteRetour(id,action,cls,t){
     au.addEventListener('loadedmetadata',joue,{once:true});au.load();
   }).catch(function(e){m.textContent='⚠ '+e.message});
 }
- 
+
 /* ---------- Retours : côté professeur ---------- */
 function ligneRepere(t,txt){
   return '<div class="ctl repere" data-t="'+t+'"><button data-a="p-aller">⏱ '+temps(t)+'</button><input class="rTxt" style="flex:1;min-width:140px" placeholder="Erreur à signaler" value="'+esc(txt||'')+'"><button data-a="p-oter">✕</button></div>';
@@ -3371,7 +3342,7 @@ function setMsg(id,t,oral){
   var z=oral?($('.msgOral',c)||$('span.msg:not(.msgVid)',c)):$('span.msg:not(.msgOral):not(.msgVid)',c);
   if(z)z.textContent=t;
 }
- 
+
 function demarreEnr(id){
   if(cur){alert('Un enregistrement est déjà en cours.');return}
   if(!navigator.mediaDevices||!window.MediaRecorder){alert('Votre navigateur ne permet pas l\'enregistrement. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.');return}
@@ -3396,7 +3367,7 @@ function demarreEnr(id){
   }).catch(function(e){alert('Micro inaccessible. Autorisez l\'accès au micro dans votre navigateur. ('+e.name+')')});
 }
 function arreteEnr(){if(cur&&cur.mr.state!=='inactive')cur.mr.stop()}
- 
+
 // Le serveur nomme le fichier « NOM_Prenom volet X, énoncé N » (volet 5 : « description N »)
 function envoie(id){
   var r=REC[id];if(!r)return;
@@ -3425,7 +3396,7 @@ function saisieRep(z){
   S.reps[id]=repsDe(id);
   sauve();majCarte5(id);
 }
- 
+
 /* ---------- Volet 4 : transcription ---------- */
 function panneau4(){
   return '<div class="consigne">'+riche(CONSIGNES[4]||'')+'</div><div class="prog" id="prog4"></div>'+
@@ -3523,7 +3494,7 @@ function navAudio(d){
   var sel=$('#selAudio'),i=sel.selectedIndex+d;
   if(i>=0&&i<sel.options.length){sel.selectedIndex=i;choisis(sel.value)}
 }
- 
+
 /* ---------- Rappels ---------- */
 function panneauRappels(){
   var h='<div class="consigne">'+riche(CONSIGNES.R||'')+'</div>';
@@ -3534,7 +3505,7 @@ function panneauRappels(){
   });
   return h;
 }
- 
+
 /* ---------- Espace Professeur ---------- */
 function panneauProf(){
   return '<div id="profLogin"><label>Mot de passe enseignant <input type="password" id="profMdp"></label> '+
@@ -3805,7 +3776,7 @@ function profCsv(){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='notes_labo_reo.csv';document.body.appendChild(a);a.click();a.remove();
 }
- 
+
 /* ---------- Clics et saisies ---------- */
 document.addEventListener('input',function(ev){
   if(ev.target.matches&&ev.target.matches('textarea.rep'))saisieRep(ev.target);
@@ -3840,7 +3811,7 @@ document.addEventListener('click',function(ev){
   else if(a==='prof-suppr')profSupprime(+b.dataset.i);
   else if(a==='prof-refresh')profCharge(PROF.mdp).then(profAccueil).catch(function(e){alert(e.message)});
 });
- 
+
 /* ---------- Démarrage ---------- */
 var CLE_SOUVENIR='reoSouvenir';
 function souvenirLis(){
