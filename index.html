@@ -3860,36 +3860,5 @@ appliqueTheme(themeCourant());
   document.addEventListener('click',function(e){if(!menu.contains(e.target))menu.open=false});
 })();
 </script>
-<style>
-.coinLogo{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.choixApp.sousLogo{position:relative!important;top:auto;right:auto}
-header{padding-top:20px!important}
-.login{margin-top:20px}
-.login .coinLogo{align-items:flex-start;margin-bottom:12px}
-.login .coinLogo .marque{margin-bottom:0}
-.login .menuConf{left:0;right:auto}
-@media (max-width:560px){
-  .coinLogo{align-items:flex-start}
-  .coinLogo .menuConf{left:0;right:auto}
-}
-</style>
-<script>
-/* Menu Configuration sous le logo Piirou */
-(function(){
-  var barre=document.querySelector('.choixApp');
-  barre.classList.add('sousLogo');
-  function place(){
-    var marque=document.querySelector('#app .marque');
-    if(!marque||marque.parentNode.className==='coinLogo')return;
-    var coin=document.createElement('div');
-    coin.className='coinLogo';
-    marque.parentNode.insertBefore(coin,marque);
-    coin.appendChild(marque);
-    coin.appendChild(barre);
-  }
-  new MutationObserver(place).observe(document.getElementById('app'),{childList:true});
-  place();
-})();
-</script>
 </body>
 </html>
