@@ -2996,7 +2996,7 @@ var GRILLE_SONS=[
   {dossier:'tāumi',titre:'Tāumi',car:['ā','ē','ī','ō','ū']},
   {dossier:'tāfare',titre:'Tāfare',car:['â','ê','î','ô','û']}
   ];
-function slugJs(s){return String(s||'').normalize('NFC').toLowerCase().trim()}
+function slugJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 function pastille(txt,cle){
   var k=String(cle).split('/').map(function(x){return slugJs(x)}).join('/'),id=SONS[k];
   if(!id)return '<button type="button" class="son" disabled title="Son pas encore disponible">'+txt+'</button>';
@@ -3006,9 +3006,9 @@ function grilleVoyelles(){
   var h='<table class="grilleSons"><tr>';
   GRILLE_SONS.forEach(function(g){h+='<th>'+esc(g.titre)+'</th>'});
   h+='</tr>';
-  for(var i=0;i<GRILLE_SONS[0].car.length;i++){
+  for(var i=0;i<VOYELLES.length;i++){
     h+='<tr>';
-    GRILLE_SONS.forEach(function(g){h+='<td>'+pastille(g.car[i],g.dossier+'/'+g.car[i])+'</td>'});
+    GRILLE_SONS.forEach(function(g){h+='<td>'+pastille(g.car[i],g.dossier+'/'+VOYELLES.charAt(i))+'</td>'});
     h+='</tr>';
   }
   return h+'</table>';
