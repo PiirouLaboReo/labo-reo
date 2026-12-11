@@ -2433,9 +2433,9 @@ var NIVEAUX = [
   [0,    'Débutant',    'image/are.png'],
   [300,  'Apprenti',    'image/tumu-uru.png'],
   [800,  'Voyageur',    'image/premium_vaa.png'],
-  [1500, 'Orateur',     'image/Mahimahi.png'],
-  [2500, 'Expert',      'image/faahee_tama.png'],
-  [4000, 'Maître',      'image/tiare_wood.png']
+  [1500, 'Orateur',     'image/taupoo_niau.png'],
+  [2500, 'Expert',      'image/haura_shiny.png'],
+  [4000, 'Maître',      'image/premium_mahana.png']
 ];
 var BADGES = [
   ['premier', 'image/are.png', 'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
@@ -2443,11 +2443,11 @@ var BADGES = [
   ['v1',      'image/tiare_ninamu.png',      'Énoncés',         'Terminer le volet 1',        function (s) { return s.fini[1]; }],
   ['v2',      'image/tiare.png',      'Paragraphes',     'Terminer le volet 2',        function (s) { return s.fini[2]; }],
   ['v3',      'image/aremiti.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
-  ['v4',      'badges/v4.png',      'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
-  ['v5',      'badges/v5.png',      'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
-  ['bien',    'badges/bien.png',    'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
-  ['pts1000', 'badges/pts1000.png', 'Millier',         'Atteindre 1000 points',      function (s) { return s.points >= 1000; }],
-  ['tout',    'badges/tout.png',    'Grand champion',  'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
+  ['v4',      'image/taviri_prem.png',      'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
+  ['v5',      'image/premium_poe.png',      'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
+  ['bien',    'image/penu_maupiti.png',    'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
+  ['pts1000', 'image/tapa_premium.png', 'Millier',         'Atteindre 1000 points',      function (s) { return s.points >= 1000; }],
+  ['tout',    'image/honu_shhiny.png',    'Grand champion',  'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
 ];
 
 /* Affiche une image quand l'icône est un nom de fichier (rien à modifier ici) */
