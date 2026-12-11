@@ -3306,9 +3306,9 @@ function montreOnglet(id){
 /* ---------- Volets 1 à 3 (enregistrement) et 5 (réponses écrites) ---------- */
 var BLOC_ORAL='<div class="oral"><b>🎙 Décrire à l\'oral</b>'+
   
-  '<div class="ctl"><button data-a="rec">● Enregistrer</button><button data-a="stop">■ Arrêter</button><span class="timer"></span></div>'+
-  '<audio controls hidden></audio>'+
-  '<div class="ctl"><button class="primaire" data-a="send">Envoyer mon enregistrement</button><span class="msg msgOral"></span><span class="badge badgeOral"></span></div></div>';
+  '<div class="barreEnr"><div class="ctl" style="margin:0"><button data-a="rec">● Enregistrer</button><button data-a="stop">■ Arrêter</button><span class="timer"></span>'+
+  '<button class="primaire" data-a="send">Envoyer mon enregistrement</button><span class="msg msgOral"></span><span class="badge badgeOral"></span></div></div>'+
+  '<audio controls hidden></audio></div>';
 function panneauTextes(v){
   var h='<div class="consigne">'+riche(CONSIGNES[v]||'')+'</div><div class="prog" id="prog'+v+'"></div>';
   var l=TEXTES.filter(function(t){return t.volet===v});
