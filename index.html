@@ -2996,7 +2996,7 @@ var GRILLE_SONS=[
   {dossier:'tāumi',titre:'Tāumi',car:['ā','ē','ī','ō','ū']},
   {dossier:'tāfare',titre:'Tāfare',car:['â','ê','î','ô','û']}
   ];
-function slugJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function slugJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 function pastille(txt,cle){
   var k=String(cle).split('/').map(function(x){return slugJs(x)}).join('/'),id=SONS[k];
   if(!id)return '<button type="button" class="son" disabled title="Son pas encore disponible">'+txt+'</button>';
