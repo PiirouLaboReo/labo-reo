@@ -3837,27 +3837,62 @@ appliqueTheme(themeCourant());
 })();
 </script>
 <style>
-.choixApp summary{cursor:pointer;list-style:none;background:#fff;color:#18191B;border:1px solid #999;border-radius:8px;padding:4px 10px;text-align:right}
-.menuConf{position:absolute;right:0;top:110%;display:flex;flex-direction:column;gap:8px;width:230px;padding:10px;background:#fff;color:#18191B;border:1px solid #999;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.menuConf button{background:#fff!important;color:#18191B!important;border:1px solid #999!important}
+#jx [data-jx="vib"], #jx [data-jx="anim"]{display:none}
+#btnParam{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:8px;border:1px solid #999;background:#fff;color:#18191B;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#paramFond{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:14px}
+#paramFond[hidden]{display:none}
+.paramBoite{width:100%;max-width:380px;background:#fff;color:#18191B;border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:system-ui,sans-serif}
+.paramBoite h2{margin:0 0 12px;font-size:1.2rem;color:#18191B}
+.paramLigne{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ddd;font-size:.95rem}
+.paramLigne input[type=checkbox]{width:22px;height:22px}
+.paramBoite select,.paramBoite button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #999;background:#fff;color:#18191B;cursor:pointer}
+.paramBoite .paramFermer{width:100%;margin-top:14px;background:#1f3a5f;color:#fff;border-color:#1f3a5f}
 </style>
 <script>
-/* Menu Configuration */
 (function(){
-  var menu=document.createElement('details');
-  menu.innerHTML='<summary>⚙ Configuration</summary><div class="menuConf"><span>Apparence</span><button type="button" id="confMdp">🔑 Changer mon mot de passe</button></div>';
-  document.querySelector('.choixApp').appendChild(menu);
-  var bouton=document.getElementById('confMdp');
-  bouton.parentNode.insertBefore(document.getElementById('choixTheme'),bouton);
-  bouton.onclick=function(){menu.open=false;document.getElementById('chgMdp').click()};
+  var barre=document.querySelector('.choixApp');
+  var btn=document.createElement('button');
+  btn.type='button';btn.id='btnParam';btn.textContent='⚙ Paramètres';
+  barre.appendChild(btn);
+
+  var fond=document.createElement('div');
+  fond.id='paramFond';fond.hidden=true;
+  fond.innerHTML='<div class="paramBoite" role="dialog" aria-modal="true">'+
+    '<h2>⚙ Paramètres</h2>'+
+    '<div class="paramLigne"><span>🎨 Apparence</span><span id="pTheme"></span></div>'+
+    '<div class="paramLigne" id="pVibL"><label for="pVib">📳 Vibrations</label><input type="checkbox" id="pVib"></div>'+
+    '<div class="paramLigne"><label for="pAnim">✨ Animations</label><input type="checkbox" id="pAnim"></div>'+
+    '<div class="paramLigne" id="pMdpL"><span>🔑 Mot de passe</span><button type="button" id="pMdp">Changer</button></div>'+
+    '<button type="button" class="paramFermer" id="pFermer">Fermer</button></div>';
+  document.body.appendChild(fond);
+  document.getElementById('pTheme').appendChild(document.getElementById('choixTheme'));
+
+  function bouton(n){return document.querySelector('#jx [data-jx="'+n+'"]')}
+  function ouvre(){
+    ['vib','anim'].forEach(function(n){
+      var b=bouton(n),c=document.getElementById(n==='vib'?'pVib':'pAnim');
+      c.disabled=!b;c.checked=!!b&&b.getAttribute('aria-pressed')==='true';
+    });
+    document.getElementById('pVibL').hidden=!navigator.vibrate;
+    document.getElementById('pMdpL').hidden=!document.getElementById('chgMdp');
+    fond.hidden=false;
+  }
+  function ferme(){fond.hidden=true}
+  btn.onclick=ouvre;
+  document.getElementById('pFermer').onclick=ferme;
+  fond.addEventListener('click',function(e){if(e.target===fond)ferme()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')ferme()});
+  document.getElementById('pVib').onchange=function(){var b=bouton('vib');if(b)b.click()};
+  document.getElementById('pAnim').onchange=function(){var b=bouton('anim');if(b)b.click()};
+  document.getElementById('pMdp').onclick=function(){ferme();document.getElementById('chgMdp').click()};
+
+  // Cache le lien « changer mon mot de passe » de l'en-tête (remplacé par le menu)
   function maj(){
     var lien=document.getElementById('chgMdp');
-    bouton.hidden=!lien;
-    if(lien&&!lien.hidden){lien.hidden=true;lien.nextSibling.textContent=''}
+    if(lien&&!lien.hidden){lien.hidden=true;if(lien.nextSibling)lien.nextSibling.textContent=''}
   }
   new MutationObserver(maj).observe(document.getElementById('app'),{childList:true});
   maj();
-  document.addEventListener('click',function(e){if(!menu.contains(e.target))menu.open=false});
 })();
 </script>
 </body>
