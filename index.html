@@ -2415,6 +2415,180 @@ nav{position:static!important;top:auto!important}
 .login label.souv input{width:auto;margin:0}
 
 </style>
+<style id="jx-css">
+#jxBadges{max-width:880px;margin:10px auto 0;padding:0 14px}
+#jxBtn{font:inherit;padding:6px 14px;border-radius:999px;cursor:pointer}
+#jxGrille{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.jxB{display:flex;flex-direction:column;align-items:center;width:96px;padding:8px 4px;cursor:pointer;font:inherit;font-size:.78rem}
+.jxB img{height:48px;width:auto}
+#jxZ{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(10,10,30,.8);padding:16px}
+.jxCarte{display:flex;align-items:center;gap:12px;background:#fff;color:#18191B;border-radius:18px;padding:18px;max-width:440px;width:100%}
+.jxC{flex:1;text-align:center}
+.jxC img{height:170px;width:auto}
+.jxC p{margin:6px 0}
+#jxZ button{font-size:1.8rem;padding:4px 12px;cursor:pointer;background:#fff;border:1px solid #999;border-radius:10px}
+</style>
+<script>
+(function () {
+'use strict';
+
+/* ====================== Badges (modifiables) ====================== */
+var BADGES = [
+  ['premier', 'image/are.png',          'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
+  ['dix',     'image/Ukulele.png',      'Régulier',        'Envoyer 10 travaux',         function (s) { return s.envois >= 10; }],
+  ['v1',      'image/tiare_ninamu.png', 'Énoncés',         'Terminer le volet 1',        function (s) { return s.fini[1]; }],
+  ['v2',      'image/tiare.png',        'Paragraphes',     'Terminer le volet 2',        function (s) { return s.fini[2]; }],
+  ['v3',      'image/aremiti.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
+  ['v4',      'image/taviri_prem.png',  'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
+  ['v5',      'image/premium_poe.png',  'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
+  ['bien',    'image/penu_maupiti.png', 'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
+  ['tout',    'image/honu_shhiny.png',  'Grand champion',  'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
+];
+
+var D = null, ouvert = false, liste = [], idx = 0;
+
+function lis(cle) { try { return JSON.parse(localStorage.getItem(cle)) || []; } catch (e) { return []; } }
+
+function stats() {
+  var s = { envois: Object.keys(D.envois).length, fini: {}, meilleure: -1 };
+  [1, 2, 3, 4, 5].forEach(function (v) {
+    var ids = v === 4 ? D.audios : (D.volets[v] || []);
+    s.fini[v] = ids.length > 0 && ids.every(function (id) {
+      return v === 4 ? D.trans[id] : (D.envois[id] || D.envois[id + '-oral']);
+    });
+  });
+  Object.keys(D.retours).forEach(function (k) {
+    var n = Number(D.retours[k].note);
+    if (!isNaN(n)) s.meilleure = Math.max(s.meilleure, n);
+  });
+  return s;
+}
+
+// Badges obtenus : ceux mérités maintenant + ceux déjà gagnés (conservés dans le navigateur)
+function obtenus() {
+  if (!D) return [];
+  var s = stats(), cle = 'badges_' + D.cle;
+  var ids = BADGES.filter(function (b) { return b[4](s); }).map(function (b) { return b[0]; });
+  ids = ids.concat(lis(cle));
+  ids = BADGES.map(function (b) { return b[0]; }).filter(function (id) { return ids.indexOf(id) > -1; });
+  try { localStorage.setItem(cle, JSON.stringify(ids)); } catch (e) {}
+  return BADGES.filter(function (b) { return ids.indexOf(b[0]) > -1; });
+}
+
+/* ====================== Suivi des envois ====================== */
+function traite(q, r) {
+  if (!r || r.erreur || r.nouveau) return;
+  if (q.action === 'init') {
+    var c = r.contenu || {}, e = r.etat || {};
+    D = { cle: (q.nom + '|' + q.prenom).toLowerCase(), volets: {}, audios: [], envois: {}, trans: {}, retours: r.retours || {} };
+    [1, 2, 3, 5].forEach(function (v) {
+      D.volets[v] = (((c.volets || {})[v] || {}).textes || []).map(function (t) { return t.id; });
+    });
+    D.audios = (r.audios || []).map(function (a) { return a.id; });
+    Object.keys(e.envois || {}).forEach(function (k) { D.envois[k] = true; });
+    Object.keys(e.trans || {}).forEach(function (k) { if (e.trans[k].env) D.trans[k] = true; });
+  } else if (!D) {
+    return;
+  } else if (q.action === 'envoi' || q.action === 'envoi_reponse') {
+    D.envois[q.exId] = true;
+  } else if (q.action === 'envoi_transcription') {
+    D.trans[q.audioId] = true;
+  } else if (q.action === 'retours') {
+    D.retours = r.retours || {};
+  } else if (q.action === 'audios') {
+    D.audios = (r.audios || []).map(function (a) { return a.id; });
+  }
+  render();
+}
+
+var SUIVIES = ['init', 'envoi', 'envoi_reponse', 'envoi_transcription', 'retours', 'audios'];
+var fetchOrigine = window.fetch;
+window.fetch = function (url, opt) {
+  var q = null;
+  try { q = JSON.parse(opt.body); } catch (e) {}
+  var p = fetchOrigine.apply(this, arguments);
+  if (q && SUIVIES.indexOf(q.action) > -1) {
+    p.then(function (rep) { return rep.clone().json(); })
+     .then(function (r) { setTimeout(function () { traite(q, r); }, 50); })
+     .catch(function () {});
+  }
+  return p;
+};
+
+/* ====================== Affichage ====================== */
+function render() {
+  var app = document.getElementById('app');
+  var nav = app && app.querySelector('nav');
+  if (!nav || !D) return;
+  var ok = obtenus();
+  var box = document.getElementById('jxBadges');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'jxBadges';
+    nav.insertAdjacentElement('afterend', box);
+  }
+  box.innerHTML =
+    '<button type="button" id="jxBtn" aria-expanded="' + ouvert + '">🏅 Mes badges ' + ok.length + '/' + BADGES.length + (ouvert ? ' ▲' : ' ▼') + '</button>' +
+    (ouvert ? '<div id="jxGrille">' + (ok.length
+      ? ok.map(function (b, i) {
+          return '<button type="button" class="jxB" data-i="' + i + '"><img src="' + b[1] + '" alt=""><span>' + b[2] + '</span></button>';
+        }).join('')
+      : '<p>Aucun badge pour le moment.</p>') + '</div>' : '');
+}
+
+// Zoom sur un badge, avec navigation parmi tous les badges obtenus
+function afficheZoom() {
+  liste = obtenus();
+  if (!liste.length) return;
+  var b = liste[idx];
+  var z = document.getElementById('jxZ');
+  if (!z) {
+    z = document.createElement('div');
+    z.id = 'jxZ';
+    document.body.appendChild(z);
+  }
+  z.innerHTML =
+    '<div class="jxCarte">' +
+      '<button type="button" id="jxPrev" aria-label="Précédent">‹</button>' +
+      '<div class="jxC"><img src="' + b[1] + '" alt=""><p><b>' + b[2] + '</b></p><p>' + b[3] + '</p>' +
+      '<small>' + (idx + 1) + ' / ' + liste.length + '</small></div>' +
+      '<button type="button" id="jxNext" aria-label="Suivant">›</button>' +
+    '</div>';
+}
+function zoom(i) { idx = i; afficheZoom(); }
+function ferme() { var z = document.getElementById('jxZ'); if (z) z.remove(); }
+function deplace(d) {
+  if (!liste.length) return;
+  idx = (idx + d + liste.length) % liste.length;
+  afficheZoom();
+}
+
+/* ====================== Clics et clavier ====================== */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest('#jxBtn')) { ouvert = !ouvert; render(); return; }
+  var b = t.closest('.jxB');
+  if (b) { zoom(+b.dataset.i); return; }
+  if (t.closest('#jxPrev')) { deplace(-1); return; }
+  if (t.closest('#jxNext')) { deplace(1); return; }
+  if (t.id === 'jxZ') ferme();
+});
+document.addEventListener('keydown', function (e) {
+  if (!document.getElementById('jxZ')) return;
+  if (e.key === 'ArrowLeft') deplace(-1);
+  else if (e.key === 'ArrowRight') deplace(1);
+  else if (e.key === 'Escape') ferme();
+});
+
+/* L'application reconstruit l'écran à chaque connexion : on remet le bouton */
+document.addEventListener('DOMContentLoaded', function () {
+  var app = document.getElementById('app');
+  if (app) new MutationObserver(function () {
+    if (!document.getElementById('jxBadges')) render();
+  }).observe(app, { childList: true });
+});
+})();
+</script>
 </head>
 <body>
  
