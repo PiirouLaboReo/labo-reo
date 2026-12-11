@@ -2616,6 +2616,7 @@ var CSS = [
 '#jx .jx-b:not(.ok) img{filter:grayscale(1) brightness(.6);opacity:.55}',
 '#jx .jx-b.ok{background:#ffe06626;border:1px solid #ffe066}',
 '#jx .jx-b.ok img{filter:drop-shadow(0 0 6px #ffe066aa)}',
+'#jx .jx-ico{cursor:pointer}',
 '#jxZ{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(10,10,30,.8);padding:16px}',
 '#jxZ .jxCarte{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#241a52,#12324f);color:#fff;border:2px solid #ffe066;border-radius:18px;padding:16px;max-width:440px;width:100%}',
 '#jxZ .jxC{flex:1;text-align:center;min-width:0}',
@@ -2706,7 +2707,7 @@ function pixelise(src, cb) {
   im.src = src;
 }
 
-var zIdx = 0;
+var zIdx = 0, zMode = 'badge', zNiv = 0;
 function zoomAffiche() {
   var ids = obtenusIds(), b = BADGES[zIdx], ok = ids.indexOf(b[0]) > -1;
   var box = document.getElementById('jxZ');
@@ -2721,9 +2722,29 @@ function zoomAffiche() {
   if (ok) img.src = b[1];
   else pixelise(b[1], function (u) { img.src = u; });
 }
-function zoomOuvre(i) { zIdx = i; zoomAffiche(); vibre(20); }
+function zoomOuvre(i) { zMode = 'badge'; zIdx = i; zoomAffiche(); vibre(20); }
 function zoomFerme() { var z = document.getElementById('jxZ'); if (z) z.remove(); }
-function zoomDeplace(d) { zIdx = (zIdx + d + BADGES.length) % BADGES.length; zoomAffiche(); }
+function zoomDeplace(d) {
+  if (zMode === 'niveau') { zoomNiveau((zNiv + d + NIVEAUX.length) % NIVEAUX.length); return; }
+  zIdx = (zIdx + d + BADGES.length) % BADGES.length; zoomAffiche();
+}
+// Zoom sur un niveau : coloré avec reflet si atteint, gris pixélisé sinon
+function zoomNiveau(i) {
+  zMode = 'niveau'; zNiv = i;
+  var atteint = niveau(stats().points), ok = i <= atteint, nv = NIVEAUX[i];
+  var box = document.getElementById('jxZ');
+  if (!box) { box = el('div'); box.id = 'jxZ'; document.body.appendChild(box); }
+  box.innerHTML =
+    '<div class="jxCarte"><button type="button" id="jxPrev" aria-label="Précédent">‹</button>' +
+    '<div class="jxC ' + (ok ? 'ok' : 'verrou') + '"><div class="jxImg"><img id="jxImg" alt=""></div>' +
+    '<p><b>' + (ok ? 'Niveau ' + (i + 1) + ' · ' + nv[1] : '???') + '</b></p>' +
+    '<p>' + (ok ? 'Atteint à ' + nv[0] + ' points' : 'À atteindre : ' + nv[0] + ' points') + '</p>' +
+    '<small>' + (i + 1) + ' / ' + NIVEAUX.length + '</small></div>' +
+    '<button type="button" id="jxNext" aria-label="Suivant">›</button></div>';
+  var img = document.getElementById('jxImg');
+  if (ok) img.src = nv[2];
+  else pixelise(nv[2], function (u) { img.src = u; });
+}
 document.addEventListener('keydown', function (e) {
   if (!document.getElementById('jxZ')) return;
   if (e.key === 'ArrowLeft') zoomDeplace(-1);
@@ -2747,7 +2768,7 @@ function affiche(depart) {
   var nb = BADGES.filter(function (b) { return obtenus.indexOf(b[0]) > -1; }).length;
 
   boite.innerHTML =
-    '<div class="jx-haut"><div class="jx-ico">' + ico(NIVEAUX[n][2], 40) + '</div><div class="jx-infos">' +
+    '<div class="jx-haut"><div class="jx-ico" data-niv="' + n + '" title="Agrandir">' + ico(NIVEAUX[n][2], 40) + '</div><div class="jx-infos">' +
     '<div class="jx-titre"><span>Niveau ' + (n + 1) + ' · ' + NIVEAUX[n][1] + '</span><span class="jx-score"></span></div>' +
     '<div class="jx-jauge" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i></i></div>' +
     '<div class="jx-petit">' + (suivant ? 'Encore ' + (suivant[0] - s.points) + ' points pour « ' + suivant[1] + ' »' : 'Niveau maximum atteint !') +
@@ -2829,6 +2850,8 @@ function saute(id) {
 
 document.addEventListener('click', function (ev) {
   var t = ev.target;
+  var niv = t.closest && t.closest('[data-niv]');
+  if (niv) { zoomNiveau(+niv.getAttribute('data-niv')); vibre(20); return; }
   if (t.closest && t.closest('[data-zoom]')) { zoomOuvre(+t.closest('[data-zoom]').getAttribute('data-zoom')); return; }
   if (t.closest && t.closest('#jxPrev')) { zoomDeplace(-1); return; }
   if (t.closest && t.closest('#jxNext')) { zoomDeplace(1); return; }
