@@ -2430,20 +2430,19 @@ var POINTS = { exercice: 100, oral: 50, transcription: 150, parPointDeNote: 5 };
 
 // [points nécessaires, nom du niveau, icône]
 var NIVEAUX = [
-  [0,    'Débutant',    'image/àre.png'],
-  [300,  'Apprenti',    'image/tumu ùru.png'],
+  [0,    'Débutant',    'image/are.png'],
+  [300,  'Apprenti',    'image/tumu-uru.png'],
   [800,  'Voyageur',    'image/premium_vaa.png'],
   [1500, 'Orateur',     'image/Mahimahi.png'],
-  [2500, 'Expert',      'image/faahee8tama.png'],
+  [2500, 'Expert',      'image/faahee_tama.png'],
   [4000, 'Maître',      'image/tiare_wood.png']
 ];
-
 var BADGES = [
-  ['premier', 'image/àre.png', 'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
+  ['premier', 'image/are.png', 'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
   ['dix',     'image/Ukulele.png',     'Régulier',        'Envoyer 10 travaux',         function (s) { return s.envois >= 10; }],
   ['v1',      'image/tiare_ninamu.png',      'Énoncés',         'Terminer le volet 1',        function (s) { return s.fini[1]; }],
   ['v2',      'image/tiare.png',      'Paragraphes',     'Terminer le volet 2',        function (s) { return s.fini[2]; }],
-  ['v3',      'badges/v3.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
+  ['v3',      'image/aremiti.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
   ['v4',      'badges/v4.png',      'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
   ['v5',      'badges/v5.png',      'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
   ['bien',    'badges/bien.png',    'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
