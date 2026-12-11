@@ -2430,29 +2430,47 @@ var POINTS = { exercice: 100, oral: 50, transcription: 150, parPointDeNote: 5 };
 
 // [points nécessaires, nom du niveau, icône]
 var NIVEAUX = [
-  [0,    'Débutant',     '🌱'],
-  [200,  'Curieux',      '🐚'],
-  [500,  'Explorateur',  '🛶'],
-  [900,  'Navigateur',   '🧭'],
-  [1500, 'Orateur',      '🎤'],
-  [2200, 'Expert',       '🌺'],
-  [3000, 'Maître',       '👑']
+  [0,    'Débutant',    '🌱'],
+  [300,  'Apprenti',    '🐚'],
+  [800,  'Voyageur',    '🛶'],
+  [1500, 'Orateur',     '🎤'],
+  [2500, 'Expert',      '🌺'],
+  [4000, 'Maître',      '👑']
 ];
 
-// [identifiant, icône, nom, condition affichée, test]
 var BADGES = [
-  ['premier', '🚀', 'Premier pas',      'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
-  ['cinq',    '🔥', 'Bien lancé',       'Envoyer 5 travaux',          function (s) { return s.envois >= 5; }],
-  ['quinze',  '⚡', 'Infatigable',      'Envoyer 15 travaux',         function (s) { return s.envois >= 15; }],
-  ['v1',      '🗣️', 'Énoncés',          'Terminer le volet 1',        function (s) { return s.fini[1]; }],
-  ['v2',      '📖', 'Paragraphes',      'Terminer le volet 2',        function (s) { return s.fini[2]; }],
-  ['v3',      '🌸', 'Poèmes',           'Terminer le volet 3',        function (s) { return s.fini[3]; }],
-  ['v4',      '🎧', 'Fine oreille',     'Terminer le volet 4',        function (s) { return s.fini[4]; }],
-  ['v5',      '🖼️', 'Descriptions',     'Terminer le volet 5',        function (s) { return s.fini[5]; }],
-  ['bien',    '⭐', 'Très belle note',  'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
-  ['parfait', '💎', 'Sans faute',       'Obtenir 20/20',              function (s) { return s.meilleure >= 20; }],
-  ['tout',    '🏆', 'Grand champion',   'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
+  ['premier', 'badges/premier.png', 'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
+  ['dix',     'badges/dix.png',     'Régulier',        'Envoyer 10 travaux',         function (s) { return s.envois >= 10; }],
+  ['v1',      'badges/v1.png',      'Énoncés',         'Terminer le volet 1',        function (s) { return s.fini[1]; }],
+  ['v2',      'badges/v2.png',      'Paragraphes',     'Terminer le volet 2',        function (s) { return s.fini[2]; }],
+  ['v3',      'badges/v3.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
+  ['v4',      'badges/v4.png',      'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
+  ['v5',      'badges/v5.png',      'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
+  ['bien',    'badges/bien.png',    'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
+  ['pts1000', 'badges/pts1000.png', 'Millier',         'Atteindre 1000 points',      function (s) { return s.points >= 1000; }],
+  ['tout',    'badges/tout.png',    'Grand champion',  'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
 ];
+
+/* Affiche une image quand l'icône est un nom de fichier (rien à modifier ici) */
+(function () {
+  var fichier = /^[\w\-\/.]+\.(png|jpe?g|webp|svg|gif)$/i;
+  function img(src, h) {
+    return '<img src="' + src + '" alt="" style="height:' + h + 'px;width:auto;max-width:100%;display:block;margin:0 auto">';
+  }
+  function convertit() {
+    [['.jx-b span', 48], ['.jx-ico', 40], ['.jx-fete span', 90]].forEach(function (c) {
+      Array.prototype.forEach.call(document.querySelectorAll(c[0]), function (e) {
+        var t = e.textContent.trim();
+        if (!e.children.length && fichier.test(t)) e.innerHTML = img(t, c[1]);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.jx-toast'), function (e) {
+      var m = !e.children.length && /^(\S+\.(png|jpe?g|webp|svg|gif))\s(.*)$/i.exec(e.textContent);
+      if (m) e.innerHTML = img(m[1], 28) + ' ' + m[3];
+    });
+  }
+  new MutationObserver(convertit).observe(document.documentElement, { childList: true, subtree: true });
+})();
 
 /* ====================== Préférences ====================== */
 
