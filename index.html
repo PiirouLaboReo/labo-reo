@@ -2414,6 +2414,11 @@ select option{background:#0f1d30;color:#e6eef8}
 nav{position:static!important;top:auto!important}
 </style>
 <style id="ajouts-labo">
+.etoiles{display:block;width:180px;max-width:100%;margin:8px auto}
+.etoiles polygon{fill:none;stroke:#8a93a1;stroke-width:4;stroke-linejoin:round}
+.etoiles polygon.on{fill:#ffc107;stroke:#b7791f;transform-box:fill-box;transform-origin:center}
+.jx-anim .etoiles polygon.on{animation:etoilePop .7s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes etoilePop{from{opacity:0;transform:scale(0) rotate(-140deg)}to{opacity:1;transform:none}}
 .login label.souv{display:flex;align-items:center;gap:8px;font-weight:400}
 .login label.souv input{width:auto;margin:0}
 
@@ -2429,17 +2434,18 @@ nav{position:static!important;top:auto!important}
 
 /* ====================== RÉGLAGES (modifiables) ====================== */
 
-var POINTS = { exercice: 100, oral: 50, transcription: 150, parPointDeNote: 5 };
+var POINTS_PAR_EXERCICE = 10;
 
-// [points nécessaires, nom du niveau, icône]
+// [% d'exercices envoyés, nom du niveau, icône]
 var NIVEAUX = [
-  [0,    'Débutant',    'image/are.png'],
-  [300,  'Apprenti',    'image/tumu-uru.png'],
-  [800,  'Voyageur',    'image/premium_vaa.png'],
-  [1500, 'Orateur',     'image/taupoo_niau.png'],
-  [2500, 'Expert',      'image/haura_shiny.png'],
-  [4000, 'Maître',      'image/premium_mahana.png']
+  [0,   'Débutant', 'image/are.png'],
+  [20,  'Apprenti', 'image/tumu-uru.png'],
+  [40,  'Voyageur', 'image/premium_vaa.png'],
+  [60,  'Orateur',  'image/taupoo_niau.png'],
+  [80,  'Expert',   'image/haura_shiny.png'],
+  [100, 'Maître',   'image/premium_mahana.png']
 ];
+
 var BADGES = [
   ['premier', 'image/are.png', 'Premier pas',     'Envoyer un premier travail', function (s) { return s.envois >= 1; }],
   ['dix',     'image/Ukulele.png',     'Régulier',        'Envoyer 10 travaux',         function (s) { return s.envois >= 10; }],
@@ -2448,8 +2454,8 @@ var BADGES = [
   ['v3',      'image/aremiti.png',      'Poèmes',          'Terminer le volet 3',        function (s) { return s.fini[3]; }],
   ['v4',      'image/taviri_prem.png',      'Fine oreille',    'Terminer le volet 4',        function (s) { return s.fini[4]; }],
   ['v5',      'image/premium_poe.png',      'Descriptions',    'Terminer le volet 5',        function (s) { return s.fini[5]; }],
-  ['bien',    'image/penu_maupiti.png',    'Très belle note', 'Obtenir 16/20 ou plus',      function (s) { return s.meilleure >= 16; }],
-  ['pts1000', 'image/tapa_premium.png', 'Millier',         'Atteindre 1000 points',      function (s) { return s.points >= 1000; }],
+  ['bien',    'image/penu_maupiti.png',    'Quatre étoiles',  'Obtenir 4 étoiles',          function (s) { return s.meilleure >= 4; }],
+  ['mi',      'image/tapa_premium.png', 'Mi-parcours',     'Envoyer la moitié des exercices', function (s) { return s.pct >= 50; }],
   ['tout',    'image/honu_shhiny.png',    'Grand champion',  'Terminer les 5 volets',      function (s) { return [1,2,3,4,5].every(function (v) { return s.fini[v]; }); }]
 ];
 
@@ -2493,17 +2499,11 @@ function vibre(motif) {
 var D = null; // { cle, volets:{v:[ids]}, audios:[ids], envois:{}, trans:{}, retours:{} }
 
 function stats() {
-  var s = { points: 0, envois: 0, meilleure: -1, fini: {}, fait: 0, total: 0 };
-  Object.keys(D.envois).forEach(function (k) {
-    s.points += /-oral$/.test(k) ? POINTS.oral : POINTS.exercice;
-    s.envois++;
-  });
-  Object.keys(D.trans).forEach(function () { s.points += POINTS.transcription; s.envois++; });
+  var s = { points: 0, pct: 0, envois: 0, meilleure: -1, fini: {}, fait: 0, total: 0 };
+  s.envois = Object.keys(D.envois).length + Object.keys(D.trans).length;
   Object.keys(D.retours).forEach(function (k) {
-    var n = Number(D.retours[k].note);
-    if (isNaN(n)) return;
-    s.points += Math.round(n * POINTS.parPointDeNote);
-    s.meilleure = Math.max(s.meilleure, n);
+    var n = Number(D.retours[k].etoiles);
+    if (!isNaN(n)) s.meilleure = Math.max(s.meilleure, n);
   });
   [1,2,3,4,5].forEach(function (v) {
     var ids = v === 4 ? D.audios : D.volets[v];
@@ -2513,13 +2513,16 @@ function stats() {
     s.fini[v] = ids.length > 0 && n === ids.length;
     s.fait += n; s.total += ids.length;
   });
+  s.points = s.fait * POINTS_PAR_EXERCICE;
+  s.pct = s.total ? 100 * s.fait / s.total : 0;
   return s;
 }
-function niveau(points) {
+function niveau(pct) {
   var i = 0;
-  while (i + 1 < NIVEAUX.length && points >= NIVEAUX[i + 1][0]) i++;
+  while (i + 1 < NIVEAUX.length && pct >= NIVEAUX[i + 1][0]) i++;
   return i;
 }
+
 function badgesObtenus(s) {
   return BADGES.filter(function (b) { return b[4](s); }).map(function (b) { return b[0]; });
 }
@@ -2527,8 +2530,8 @@ function badgesObtenus(s) {
 /* Compare avec ce que l'étudiant a déjà vu, puis fête les nouveautés */
 function actualise() {
   if (!D) return;
-  var s = stats(), n = niveau(s.points), obtenus = badgesObtenus(s);
-  var vu = lis('jeuVu_' + D.cle, null);
+  var s = stats(), n = niveau(s.pct), obtenus = badgesObtenus(s);
+  var vu = lis('jeuVu2_' + D.cle, null);
   var depart = vu ? vu.points : s.points;
   affiche(depart);
   if (vu) {
@@ -2548,7 +2551,7 @@ function actualise() {
   }
   // Les badges déjà fêtés restent mémorisés, même si de nouveaux exercices sont ajoutés
   var tous = (vu ? vu.badges : []).concat(obtenus).filter(function (x, i, l) { return l.indexOf(x) === i; });
-  ecris('jeuVu_' + D.cle, { points: s.points, niveau: Math.max(n, vu ? vu.niveau : 0), badges: tous });
+  ecris('jeuVu2_' + D.cle, { points: s.points, niveau: Math.max(n, vu ? vu.niveau : 0), badges: tous });
 }
 
 /* ====================== Écoute des appels au serveur ====================== */
@@ -2675,7 +2678,7 @@ function ico(src, h) {
 
 // Badges obtenus (mêmes règles que l'affichage)
 function obtenusIds() {
-  var n = badgesObtenus(stats()), vu = lis('jeuVu_' + D.cle, null);
+  var n = badgesObtenus(stats()), vu = lis('jeuVu2_' + D.cle, null);
   if (vu && vu.badges) n = n.concat(vu.badges);
   return n;
 }
@@ -2734,14 +2737,14 @@ function zoomDeplace(d) {
 // Zoom sur un niveau : coloré avec reflet si atteint, gris pixélisé sinon
 function zoomNiveau(i) {
   zMode = 'niveau'; zNiv = i;
-  var atteint = niveau(stats().points), ok = i <= atteint, nv = NIVEAUX[i];
+  var atteint = niveau(stats().pct), ok = i <= atteint, nv = NIVEAUX[i];
   var box = document.getElementById('jxZ');
   if (!box) { box = el('div'); box.id = 'jxZ'; document.body.appendChild(box); }
   box.innerHTML =
     '<div class="jxCarte"><button type="button" id="jxPrev" aria-label="Précédent">‹</button>' +
     '<div class="jxC ' + (ok ? 'ok' : 'verrou') + '"><div class="jxImg"><img id="jxImg" alt=""></div>' +
     '<p><b>' + (ok ? 'Niveau ' + (i + 1) + ' · ' + nv[1] : '???') + '</b></p>' +
-    '<p>' + (ok ? 'Atteint à ' + nv[0] + ' points' : 'À atteindre : ' + nv[0] + ' points') + '</p>' +
+    '<p>' + (ok ? 'Atteint à ' + nv[0] + ' %' : 'À atteindre : ' + nv[0] + ' %') + '</p>' +
     '<small>' + (i + 1) + ' / ' + NIVEAUX.length + '</small></div>' +
     '<button type="button" id="jxNext" aria-label="Suivant">›</button></div>';
   var img = document.getElementById('jxImg');
@@ -2759,22 +2762,22 @@ document.addEventListener('keydown', function (e) {
 function affiche(depart) {
   var nav = document.querySelector('#app nav');
   if (!nav || !D) return;
-  var s = stats(), n = niveau(s.points), suivant = NIVEAUX[n + 1];
+  var s = stats(), n = niveau(s.pct), suivant = NIVEAUX[n + 1];
   var boite = document.getElementById('jx');
   var ancienne = boite ? boite.querySelector('.jx-jauge i').style.width : '0%';
   if (!boite) { boite = el('div'); boite.id = 'jx'; nav.insertAdjacentElement('afterend', boite); }
 
-  var pct = suivant ? Math.min(100, 100 * (s.points - NIVEAUX[n][0]) / (suivant[0] - NIVEAUX[n][0])) : 100;
+  var pct = s.pct;
   var obtenus = badgesObtenus(s);
-  var vu = lis('jeuVu_' + D.cle, null);
+  var vu = lis('jeuVu2_' + D.cle, null);
   if (vu) obtenus = obtenus.concat(vu.badges);
   var nb = BADGES.filter(function (b) { return obtenus.indexOf(b[0]) > -1; }).length;
 
   boite.innerHTML =
     '<div class="jx-haut"><div class="jx-ico" data-niv="' + n + '" title="Agrandir">' + ico(NIVEAUX[n][2], 40) + '</div><div class="jx-infos">' +
     '<div class="jx-titre"><span>Niveau ' + (n + 1) + ' · ' + NIVEAUX[n][1] + '</span><span class="jx-score"></span></div>' +
-    '<div class="jx-jauge" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i></i></div>' +
-    '<div class="jx-petit">' + (suivant ? 'Encore ' + (suivant[0] - s.points) + ' points pour « ' + suivant[1] + ' »' : 'Niveau maximum atteint !') +
+    '<div class="jx-jauge" role="progressbar" aria-label="Progression totale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i></i></div>' +
+    '<div class="jx-petit">' + Math.round(s.pct) + ' %' + (suivant ? ' · Encore ' + Math.max(1, Math.ceil(suivant[0] * s.total / 100) - s.fait) + ' exercice(s) pour « ' + suivant[1] + ' »' : ' · Niveau maximum atteint !') +
     ' · Mission : ' + s.fait + '/' + s.total + ' exercices envoyés</div></div></div>' +
     '<div class="jx-bas"><button type="button" data-jx="badges">🏅 Mes badges ' + nb + '/' + BADGES.length + '</button>' +
     '<button type="button" data-jx="vib" aria-pressed="' + PREF.vib + '"' + (navigator.vibrate ? '' : ' hidden') + '>📳 Vibrations</button>' +
@@ -3348,11 +3351,28 @@ function dateEnvoi(id){
   if(texteDe(id))return (S.envois[id]||{}).date||0;
   return (S.trans[id]||{}).env||0;
 }
+function dessinEtoiles(n){
+  n=Number(n)||0;
+  var forme='50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38';
+  var moitie='50,5 50,72 21,93 32,59 4,38 39,38';
+  // [position x, position y, taille] : 3 petites en arc, puis la grande
+  var places=[[15,30,.5],[75,0,.5],[135,30,.5],[55,70,.9]];
+  var h='<svg class="etoiles" viewBox="0 0 200 160" role="img" aria-label="'+String(n).replace('.',',')+' étoile(s) sur 4">';
+  places.forEach(function(p,i){
+    var delai=' style="animation-delay:'+(i*0.35)+'s"';
+    h+='<g transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')">'+
+      '<polygon points="'+forme+'"/>';
+    if(n>=i+1)h+='<polygon class="on" points="'+forme+'"'+delai+'/>';
+    else if(n>=i+0.5)h+='<polygon class="on" points="'+moitie+'"'+delai+'/>';
+    h+='</g>';
+  });
+  return h+'</svg>';
+}
 function htmlRetour(id){
   var r=RETOURS[id],h='',env=dateEnvoi(id),audio=!!texteDe(id);
   if(r){
-    h+='<div class="note" style="margin:8px 0"><b>Note de l\'enseignant formateur : '+esc(r.note)+'/20</b> <span class="msg">('+dateCourte(r.date)+')</span>';
-    if(env>r.date)h+='<div class="msg">Cette note porte sur un envoi précédent.</div>';
+    h+='<div class="note" style="margin:8px 0"><b>Retour de l\'enseignant formateur</b> <span class="msg">('+dateCourte(r.date)+')</span>'+dessinEtoiles(r.etoiles);
+    if(env>r.date)h+='<div class="msg">Ces étoiles portent sur un envoi précédent.</div>';
     if(r.comm)h+='<div>'+esc(r.comm).replace(/\n/g,'<br>')+'</div>';
     if(audio){
       h+='<div class="ctl"><button data-a="mon-audio">▶ Réécouter l\'enregistrement noté</button></div><audio controls hidden class="audMoi"></audio>';
