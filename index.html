@@ -3060,7 +3060,7 @@ var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={
  
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
-var API='https://script.google.com/macros/s/AKfycbyxm14M0yFsZos621mjtzVE-5uR34XT7MccOySJBnsEJIMbUwV-1W8icDnFmPbsPclAdA/exec';
+var API='https://script.google.com/macros/s/AKfycbzqY2RavwR361zMHdOytrVHNwu24bvgDIBeb_jszu2G5nYrDsRLFzcpd3KsfKjieDwW6w/exec';
 function run(fn,arg){
   if(API.indexOf('https://')!==0)return Promise.reject(new Error('Adresse /exec non renseignée dans index.html'));
   return fetch(API,{method:'POST',body:JSON.stringify(arg)}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
