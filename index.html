@@ -4160,5 +4160,45 @@ appliqueTheme(themeCourant());
   cherche();
 })();
 </script>
+<!-- ===== AJOUT : niveau compact + descente à la consigne sur téléphone ===== -->
+<style id="niveau-compact">
+#jx:not(.jx-ouvert){padding:6px 12px;background:rgba(128,128,128,.08);color:inherit;border:1px solid rgba(128,128,128,.3);border-radius:12px;box-shadow:none}
+#jx:not(.jx-ouvert) .jx-haut{cursor:pointer;gap:8px}
+#jx:not(.jx-ouvert) .jx-ico{width:28px;height:28px;font-size:16px;background:none;box-shadow:none;pointer-events:none}
+#jx:not(.jx-ouvert) .jx-ico img{height:26px!important}
+#jx:not(.jx-ouvert) .jx-titre{font-weight:600;font-size:.85rem}
+#jx:not(.jx-ouvert) .jx-titre span:first-child::after{content:" ▾"}
+#jx:not(.jx-ouvert) .jx-score{color:inherit;font-size:.85rem}
+#jx:not(.jx-ouvert) .jx-jauge{height:4px;margin:3px 0 1px;border:0;background:rgba(128,128,128,.25)}
+#jx:not(.jx-ouvert) .jx-jauge::after{display:none}
+#jx:not(.jx-ouvert) .jx-petit,#jx:not(.jx-ouvert) .jx-bas,#jx:not(.jx-ouvert) .jx-badges{display:none}
+#jx.jx-ouvert .jx-titre{cursor:pointer}
+#jx.jx-ouvert .jx-titre span:first-child::after{content:" ▴"}
+.panneau{scroll-margin-top:8px}
+</style>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t.closest)return;
+    /* 1) Ouvrir / refermer le tableau de niveau */
+    var jx=t.closest('#jx');
+    if(jx){
+      if(!jx.classList.contains('jx-ouvert')){if(t.closest('.jx-haut'))jx.classList.add('jx-ouvert')}
+      else if(t.closest('.jx-titre'))jx.classList.remove('jx-ouvert');
+      return;
+    }
+    /* 2) Téléphone : après un clic sur un volet, descendre à la consigne */
+    if(t.closest('nav [data-onglet]')&&window.matchMedia('(max-width:700px)').matches){
+      setTimeout(function(){
+        var p=document.querySelector('.panneau.actif');
+        if(!p)return;
+        var doux=!window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+        p.scrollIntoView({behavior:doux?'smooth':'auto',block:'start'});
+      },60);
+    }
+  });
+})();
+</script>
 </body>
 </html>
