@@ -3073,8 +3073,28 @@ var audioCache={}, audioLoading={}, imgCache={}, imgLoading={}, profAudioCache={
 /* ---------- Communication avec Apps Script (google.script.run) ---------- */
 // COLLEZ ICI l'adresse de votre déploiement Apps Script (elle se termine par /exec)
 var API='https://script.google.com/macros/s/AKfycbwRDzopiRtdg7t4x6Czm74kVFkOTBFy0HNQGmO7hcvFbBICge3tdMYTuCIsUjK9EYnIHw/exec';
+/* ---------- Identifiant d'appareil ---------- */
+function idAppareil(){
+  var ok=/^[A-Za-z0-9_-]{16,64}$/,v=null;
+  try{v=localStorage.getItem('reoAppareil')}catch(e){}
+  if(!v){var m=/(?:^|; )reoApp=([^;]+)/.exec(document.cookie||'');if(m)v=m[1]}
+  if(!v||!ok.test(v)){
+    var a=new Uint8Array(18);window.crypto.getRandomValues(a);
+    v='';for(var i=0;i<a.length;i++)v+=('0'+a[i].toString(16)).slice(-2);
+  }
+  try{localStorage.setItem('reoAppareil',v)}catch(e){}
+  try{document.cookie='reoApp='+v+'; max-age=31536000; path=/; SameSite=Lax'}catch(e){}
+  return v;
+}
+function nomAppareil(){
+  var u=navigator.userAgent||'';
+  var os=/iPhone|iPad/.test(u)?'iOS':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'?';
+  var nav=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'?';
+  return os+' · '+nav;
+}
 function run(fn,arg){
   if(API.indexOf('https://')!==0)return Promise.reject(new Error('Adresse /exec non renseignée dans index.html'));
+    arg.appareil=idAppareil();arg.appareilNom=nomAppareil();
   return fetch(API,{method:'POST',body:JSON.stringify(arg)}).then(function(r){if(!r.ok)throw new Error('Serveur injoignable (code '+r.status+')');return r.json()})
     .then(function(j){if(j&&j.erreur)throw new Error(j.erreur);return j});
 }
@@ -3192,12 +3212,19 @@ function syncMaintenant(){
  
 /* ---------- Écran de connexion ---------- */
 function champ(id,lib,type,ac){return '<label>'+lib+'<input id="'+id+'" type="'+(type||'text')+'" autocomplete="'+(ac||'off')+'"'+(type==='password'?' maxlength="30"':'')+'></label>'}
+var CGU_HTML='<details style="margin:10px 0"><summary>Lire les conditions d\'utilisation</summary>'+
+  '<p class="msg">• Votre accès est personnel : ne communiquez ni votre mot de passe ni le code de classe.<br>'+
+  '• Les contenus (textes, audios, vidéos, corrigés) sont protégés par le droit d\'auteur : toute copie, capture ou diffusion est interdite.<br>'+
+  '• Votre compte fonctionne sur 3 appareils au maximum.<br>'+
+  '• Les connexions (date, type d\'appareil) sont enregistrées pour la sécurité du service.<br>'+
+  '• En cas de non-respect, votre accès peut être suspendu.</p></details>'+
+  '<label class="souv"><input type="checkbox" id="lCgu"> J\'ai lu et j\'accepte les conditions d\'utilisation</label>';
 function ecranConnexion(msg,pre){
   pre=pre||{};var neuf=!!pre.nouveau;PROF=null;
   $('#app').innerHTML='<div class="login">'+MARQUE+'<h1>'+esc(TITRE)+'</h1>'+
     '<p>'+(neuf?'<b>Première connexion</b> : saisissez le code de classe, puis choisissez votre mot de passe personnel.':'Entrez votre nom, votre prénom et votre mot de passe.')+'</p>'+
     champ('lNom','Nom','text','family-name')+champ('lPrenom','Prénom','text','given-name')+
-    (neuf?champ('lClasse','Code de classe')+champ('lPin','Nouveau mot de passe (4 caractères minimum)','password','new-password')+champ('lPin2','Confirmez le mot de passe','password','new-password')
+    (neuf?champ('lClasse','Code de classe')+champ('lPin','Nouveau mot de passe (4 caractères minimum)','password','new-password')+champ('lPin2','Confirmez le mot de passe','password','new-password') +CGU_HTML
          :champ('lPin','Mot de passe','password','current-password'))+
     '<label class="souv"><input type="checkbox" id="lSouvenir"> Se souvenir de moi (30 jours)</label>'+'<button type="button" class="primaire" id="lBtn">'+(neuf?'Créer mon accès':'Entrer')+'</button><p class="msg" id="lMsg">'+esc(msg||'')+'</p>'+
     '<div><button type="button" class="lien" id="lBascule">'+(neuf?'← J\'ai déjà un mot de passe':'Première connexion ? Cliquez ici')+'</button></div>'+
@@ -3214,6 +3241,8 @@ function ecranConnexion(msg,pre){
       classe=$('#lClasse').value.trim();
       if(!classe){$('#lMsg').textContent='Saisissez le code de classe.';return}
       if(u.pin!==$('#lPin2').value.trim()){$('#lMsg').textContent='Les deux mots de passe ne correspondent pas.';return}
+            if(!$('#lCgu').checked){$('#lMsg').textContent='Vous devez accepter les conditions d\'utilisation.';return}
+      u.cgu=true;
     }
     connecte(u,neuf,classe,$('#lSouvenir').checked);
   }
@@ -3247,7 +3276,7 @@ function connecte(u,creer,classe,souvenir){
   USER=u;S=vide();NOTES_ETU=null;
   $('#lBtn').disabled=true;
   $('#lMsg').textContent='Chargement depuis Google Drive…';
-  post({action:'init',nom:u.nom,prenom:u.prenom,pin:u.pin,creer:!!creer,codeClasse:classe||''}).then(function(j){
+  post({action:'init',nom:u.nom,prenom:u.prenom,pin:u.pin,creer:!!creer,codeClasse:classe||'',cgu:u.cgu===true}).then(function(j){
     if(j.nouveau){
       ecranConnexion('',{nom:u.nom,prenom:u.prenom,nouveau:true});
       return;
@@ -3261,7 +3290,7 @@ function connecte(u,creer,classe,souvenir){
     AUDIOS=j.audios||[];
     prepareContenu(j.contenu||{});
     demarre();
-  }).catch(function(e){if(souvenir==='auto'&&/incorrect|inscrits|inconnu/i.test(e.message))souvenirEfface();ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
+  }).catch(function(e){if(souvenir==='auto'&&/incorrect|inscrits|inconnu|appareil/i.test(e.message))souvenirEfface();ecranConnexion('⚠ '+e.message,{nom:u.nom,prenom:u.prenom,nouveau:creer})});
 }
  
 /* ---------- Construction de l'interface ---------- */
@@ -3692,13 +3721,19 @@ function profInscrits(){
     '<div class="card"><h3>Liste des inscrits</h3><input id="iCherche" placeholder="🔍 Rechercher un nom" style="width:100%">';
   if(!l.length)h+='<p class="msg">Aucun inscrit pour le moment.</p>';
   l.forEach(function(x){
-    h+='<div class="ligne"><span><b>'+esc(x.nom)+'</b> '+esc(x.prenom)+'<br><span class="msg">'+(x.compte?'✔ accès créé':'○ pas encore connecté')+'</span></span>'+
+    h+='<div class="ligne"><span><b>'+esc(x.nom)+'</b> '+esc(x.prenom)+'<br><span class="msg">'+(x.compte?'✔ accès créé':'○ pas encore connecté')+infoApp(x) +'</span></span>'+
       '<span>'+(x.compte?'<button data-a="prof-mdp" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'" title="Réinitialiser le mot de passe">🔑</button> ':'')+
+      (x.compte?'<button data-a="prof-raz-app" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'" title="Libérer les appareils">📱</button> ':'')+
       '<button data-a="prof-retirer" data-nom="'+esc(x.nom)+'" data-prenom="'+esc(x.prenom)+'">✕ Retirer</button></span></div>';
   });
   h+='</div>'+blocRetires();
   $('#profZone').innerHTML=h;
   $('#iCherche').addEventListener('input',function(){var q=norm(this.value);$$('.ligne').forEach(function(z){z.style.display=norm(z.firstChild.textContent).indexOf(q)>-1?'':'none'})});
+}
+function infoApp(x){
+  var et=PROF.etudiants.filter(function(e){return norm(e.nom+' '+e.prenom)===norm(x.nom+' '+x.prenom)})[0];
+  var n=et&&et.appareils?et.appareils.length:0,r=et&&et.refus?et.refus:0;
+  return n?(' · 📱 '+n+' appareil(s)'+(r?' · ⚠ '+r+' refus':'')):'';
 }
 function profAjoute(liste){
   var m=$('#iMsg');
@@ -3723,9 +3758,12 @@ function actionInscrits(a,b){
   }else if(a==='prof-restaurer'){
     if(!confirm('Restaurer '+d.prenom+' '+d.nom+' avec toutes ses données ?'))return;
     post({action:'prof_restaurer',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
-  }else if(a==='prof-mdp'){
+    }else if(a==='prof-mdp'){
     if(!confirm('Réinitialiser le mot de passe de '+d.prenom+' '+d.nom+' ? Il en choisira un nouveau avec le code de classe.'))return;
     post({action:'prof_reset',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
+  }else if(a==='prof-raz-app'){
+    if(!confirm('Libérer tous les appareils de '+d.prenom+' '+d.nom+' ? Il pourra en enregistrer de nouveaux à sa prochaine connexion.'))return;
+    post({action:'prof_raz_appareils',mdp:PROF.mdp,nom:d.nom,prenom:d.prenom}).then(function(){return profCharge(PROF.mdp)}).then(profAccueil).catch(function(e){alert(e.message)});
   }else if(a==='prof-code'){
     if(!confirm('Créer un nouveau code de classe ? L\'ancien ne fonctionnera plus pour les premières connexions.'))return;
     post({action:'prof_code',mdp:PROF.mdp}).then(function(j){PROF.code=j.codeClasse;profAccueil()}).catch(function(e){alert(e.message)});
@@ -3887,6 +3925,9 @@ function profDetail(i){
     h+='<div><b>'+esc(t?t.titre:k)+'</b><div class="trans">'+esc(txt)+'</div>'+
       (PROF.corriges[k]?'<div class="note" style="margin:4px 0 12px"><b>Corrigé :</b><div class="trans">'+esc(PROF.corriges[k])+'</div></div>':'')+'</div>';
   });
+    h+='<h3>Appareils ('+((et.appareils||[]).length)+')</h3>';
+  (et.appareils||[]).forEach(function(a){h+='<div class="msg">📱 '+esc(a.libelle||'?')+' · 1re connexion '+dateCourte(a.premier)+' · dernière '+dateCourte(a.dernier)+'</div>'});
+  if(et.refus)h+='<div class="msg">⚠ '+et.refus+' connexion(s) refusée(s) ces 30 derniers jours</div>';
   h+='<h3>Notes (sur 20)</h3><div class="grille">';
   VOLETS.forEach(function(v){
     h+='<label>Volet '+v+' — '+esc(TITRE_VOLET[v])+'<input type="number" min="0" max="20" step="0.5" id="n'+v+'" value="'+esc(n['v'+v]==null?'':n['v'+v])+'"></label>';
@@ -3956,7 +3997,7 @@ document.addEventListener('click',function(ev){
   else if(a==='next')navAudio(1);
   else if(a==='refresh')chargeListeAudios();
   else if(a==='prof-entrer')profEntrer();
-  else if(/^prof-(vue|ajouts?|retirer|restaurer|mdp|code|copier)$/.test(a))actionInscrits(a,b);
+  else if(/^prof-(vue|ajouts?|retirer|restaurer|mdp|code|copier|raz-app)$/.test(a))actionInscrits(a,b);
   else if(a==='prof-detail')profDetail(+b.dataset.i);
   else if(a==='prof-retour')profListe();
   else if(a==='prof-note')profNote(+b.dataset.i);
