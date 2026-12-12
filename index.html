@@ -2407,6 +2407,8 @@ nav button.actif{box-shadow:inset 0 -2px 0 var(--accent)}
 select option{background:#0f1d30;color:#e6eef8}
 </style>
 <style id="correctif-defilement">
+.volet-bloc{margin:22px 0;padding:14px 18px;border-left:4px solid var(--accent)}
+.volet-bloc summary{font-size:1.05rem}
 .choixApp{position:absolute!important;top:8px;right:10px}
 nav{position:static!important;top:auto!important}
 </style>
@@ -3823,14 +3825,19 @@ function profApercu(){
 function profDetail(i){
   var et=PROF.etudiants[i],n=et.notes||{};
   var h='<div class="ctl"><button data-a="prof-retour">← Liste</button><b style="font-size:1.1rem">'+esc(et.prenom+' '+et.nom)+'</b></div>';
-  h+='<h3>Envois</h3>';
   var vus={},dern=[];
   (et.envois||[]).slice().sort(function(a,b){return new Date(b.date)-new Date(a.date)}).forEach(function(e){if(!vus[e.exId]){vus[e.exId]=1;dern.push(e)}});
   if(!dern.length)h+='<p class="msg">Aucun envoi.</p>';
+
   VOLETS.forEach(function(vol){
-    var groupe=dern.filter(function(e){return +e.volet===vol}).sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    var ordre=TEXTES.map(function(t){return t.id});
+    var groupe=dern.filter(function(e){return +e.volet===vol}).sort(function(a,b){
+      var ia=ordre.indexOf(String(a.exId).replace(/-oral$/,'')), ib=ordre.indexOf(String(b.exId).replace(/-oral$/,''));
+      if(ia!==ib) return ia-ib;
+      return String(a.exId).localeCompare(String(b.exId),'fr',{numeric:true});
+    });
     if(!groupe.length)return;
-    h+='<h4 style="margin:18px 0 6px">Volet '+vol+' — '+esc(TITRE_VOLET[vol])+' <span class="msg">('+groupe.length+')</span></h4>';
+    h+='<details class="fiche volet-bloc" open><summary>Volet '+vol+' — '+esc(TITRE_VOLET[vol])+' <span class="msg">('+groupe.length+' envoi(s))</span></summary>';
     groupe.forEach(function(e){
       var v=+e.volet,oral=/-oral$/.test(String(e.exId)),audio=(v===1||v===2||v===3||oral);
       h+='<div class="ctl"><span>'+(v===4?'📄 Transcription envoyée : ':(oral?'🎙 Description orale : ':(v===5?'📄 Réponses envoyées : ':'')))+esc(e.titre)+' <span class="msg">('+dateCourte(e.date)+')</span></span>'+
@@ -3838,7 +3845,9 @@ function profDetail(i){
         (e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir dans Drive</a>':'')+'</div>';
       if(v<=4&&!oral)h+=blocRetour(i,e);
     });
+    h+='</details>';
   });
+
   h+='<audio controls id="profAud" hidden></audio><div class="msg" id="profAudMsg"></div>';
   h+='<h3>Transcriptions</h3>';
   var T=(et.etat&&et.etat.trans)||{},ks=Object.keys(T).filter(function(k){return T[k].t&&String(T[k].t).trim()});
