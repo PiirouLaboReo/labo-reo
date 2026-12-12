@@ -4200,5 +4200,18 @@ appliqueTheme(themeCourant());
   });
 })();
 </script>
+<!-- ===== AJOUT : pluie de paillettes en étoiles ===== -->
+<style id="paillettes">
+html .jx-confetti{width:11px;height:11px;background:#ffd43b!important;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  animation:scintille .5s ease-in-out infinite alternate}
+html .jx-confetti:nth-of-type(2n){width:7px;height:7px;background:#fff3bf!important;animation-delay:.2s}
+html .jx-confetti:nth-of-type(3n){width:16px;height:16px;background:#fab005!important;animation-delay:.35s}
+html .jx-confetti:nth-of-type(5n){background:#ff8cc8!important}
+html .jx-confetti:nth-of-type(7n){background:#74c0fc!important}
+@keyframes scintille{from{opacity:1;filter:brightness(1.35)}to{opacity:.35;filter:brightness(.95)}}
+</style>
+ 
+
 </body>
 </html>
