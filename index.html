@@ -4065,12 +4065,34 @@ appliqueTheme(themeCourant());
 })();
 </script>
 <style>
-.etoiles polygon.on{animation:etoilePop .8s cubic-bezier(.2,1.8,.4,1) backwards!important;filter:drop-shadow(0 0 6px #ffc107)}
-@media (prefers-reduced-motion:reduce){.etoiles polygon.on{animation:none!important}}
+<style>
+.etoiles polygon.on{transform-box:fill-box;transform-origin:center;animation:none!important;filter:drop-shadow(0 0 6px #ffc107)}
+.etoiles:not([data-anim]) polygon.on{opacity:0}
 #nouvNote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1500;background:#241a52;color:#fff;border:2px solid #ffe066;border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 8px 24px #0006;cursor:pointer;max-width:90vw;text-align:center}
 </style>
 <script>
 (function(){
+  function joue(svg){
+    if(svg.dataset.anim)return;
+    svg.dataset.anim='1';
+    var pol=svg.querySelectorAll('polygon.on');
+    for(var i=0;i<pol.length;i++){
+      if(pol[i].animate)pol[i].animate(
+        [{opacity:0,transform:'scale(0) rotate(-140deg)'},
+         {opacity:1,transform:'scale(1.35) rotate(10deg)',offset:.7},
+         {opacity:1,transform:'scale(1) rotate(0deg)'}],
+        {duration:800,delay:300+i*400,easing:'ease-out',fill:'backwards'});
+    }
+  }
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(l){
+    l.forEach(function(e){if(e.isIntersecting){joue(e.target);io.unobserve(e.target)}});
+  },{threshold:.5}):null;
+  function cherche(){
+    document.querySelectorAll('.etoiles:not([data-anim])').forEach(function(s){
+      if(s.dataset.vu)return;s.dataset.vu='1';
+      if(io)io.observe(s);else joue(s);
+    });
+  }
   var t=null;
   function verifie(){
     var qui=document.querySelector('.qui');
@@ -4095,8 +4117,10 @@ appliqueTheme(themeCourant());
     document.body.appendChild(b);
     setTimeout(function(){b.remove()},7000);
   }
-  var app=document.getElementById('app');
-  new MutationObserver(function(){clearTimeout(t);t=setTimeout(verifie,800)}).observe(app,{childList:true,subtree:true});
+  new MutationObserver(function(){
+    cherche();clearTimeout(t);t=setTimeout(verifie,800);
+  }).observe(document.getElementById('app'),{childList:true,subtree:true});
+  cherche();
 })();
 </script>
 </body>
