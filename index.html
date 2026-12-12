@@ -2998,20 +2998,19 @@ var GRILLE_SONS=[
   ];
 function slugJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 function pastille(txt,cle){
-  var k=String(cle).split('/').map(function(x){return slugJs(x)}).join('/'),id=SONS[k];
+   var p=String(cle).split('/'),f=cleSon(p.pop()),k=p.map(slugJs).concat(f).join('/'),id=SONS[k];
   if(!id)return '<button type="button" class="son" disabled title="Son pas encore disponible">'+txt+'</button>';
   return '<button type="button" class="son" data-a="son" data-son="'+esc(id)+'" aria-label="Écouter '+txt.replace(/<[^>]*>/g,'')+'">'+txt+'<span class="ico" aria-hidden="true">🔊</span></button>';
 }
+// Même règle que cleSon_ côté Apps Script
+function cleSon(s){return String(s||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'')}
 function grilleVoyelles(){
   var h='<table class="grilleSons"><tr>';
-  GRILLE_SONS.forEach(function(g){h+='<th>'+esc(g.titre)+'</th>'});
-  h+='</tr>';
-  for(var i=0;i<VOYELLES.length;i++){
-    h+='<tr>';
-    GRILLE_SONS.forEach(function(g){h+='<td>'+pastille(g.car[i],g.dossier+'/'+VOYELLES.charAt(i))+'</td>'});
-    h+='</tr>';
-  }
-  return h+'</table>';
+    GRILLE_SONS.forEach(function(g){
+      // fichier accentué (à.m4a) en priorité, sinon voyelle simple (a.m4a)
+      var nom=SONS[slugJs(g.dossier)+'/'+cleSon(g.car[i])]?g.car[i]:VOYELLES.charAt(i);
+      h+='<td>'+pastille(g.car[i],g.dossier+'/'+nom)+'</td>';
+    });
 }
 var sonCache={}, sonLoading={}, sonAudio=null, sonBtn=null;
 function chargeSons(ids){
