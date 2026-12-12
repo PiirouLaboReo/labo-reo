@@ -4211,7 +4211,19 @@ html .jx-confetti:nth-of-type(5n){background:#ff8cc8!important}
 html .jx-confetti:nth-of-type(7n){background:#74c0fc!important}
 @keyframes scintille{from{opacity:1;filter:brightness(1.35)}to{opacity:.35;filter:brightness(.95)}}
 </style>
- 
-
+ <!-- ===== AJOUT : niveau dans l'en-tête, sous « se déconnecter » ===== -->
+<style id="niveau-entete">
+header #jx{width:100%;min-width:260px;max-width:420px;margin:8px 0 0}
+</style>
+<script>
+(function(){
+  function place(){
+    var jx=document.getElementById('jx'),qui=document.querySelector('#app header .qui');
+    if(jx&&qui&&qui.nextElementSibling!==jx)qui.insertAdjacentElement('afterend',jx);
+  }
+  new MutationObserver(place).observe(document.getElementById('app'),{childList:true,subtree:true});
+  place();
+})();
+</script>
 </body>
 </html>
