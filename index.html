@@ -4064,5 +4064,40 @@ appliqueTheme(themeCourant());
   maj();
 })();
 </script>
+<style>
+.etoiles polygon.on{animation:etoilePop .8s cubic-bezier(.2,1.8,.4,1) backwards!important;filter:drop-shadow(0 0 6px #ffc107)}
+@media (prefers-reduced-motion:reduce){.etoiles polygon.on{animation:none!important}}
+#nouvNote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1500;background:#241a52;color:#fff;border:2px solid #ffe066;border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 8px 24px #0006;cursor:pointer;max-width:90vw;text-align:center}
+</style>
+<script>
+(function(){
+  var t=null;
+  function verifie(){
+    var qui=document.querySelector('.qui');
+    if(!qui||!document.querySelector('nav'))return;
+    var cle=qui.textContent.split('·')[0].trim();
+    var vus;try{vus=JSON.parse(localStorage.getItem('etoilesVues')||'{}')}catch(e){vus={}}
+    var liste=vus[cle]||[],nouveaux=0;
+    document.querySelectorAll('.retour .note').forEach(function(n){
+      if(!n.querySelector('.etoiles'))return;
+      var z=n.closest('[data-id]');if(!z)return;
+      var d=n.querySelector('.msg');
+      var k=z.dataset.id+'@'+(d?d.textContent:'');
+      if(liste.indexOf(k)<0){liste.push(k);nouveaux++}
+    });
+    if(!nouveaux)return;
+    vus[cle]=liste;
+    try{localStorage.setItem('etoilesVues',JSON.stringify(vus))}catch(e){}
+    var old=document.getElementById('nouvNote');if(old)old.remove();
+    var b=document.createElement('div');b.id='nouvNote';
+    b.textContent='⭐ Vous avez reçu '+(nouveaux>1?nouveaux+' nouveaux retours':'un nouveau retour')+' de votre enseignant !';
+    b.onclick=function(){b.remove()};
+    document.body.appendChild(b);
+    setTimeout(function(){b.remove()},7000);
+  }
+  var app=document.getElementById('app');
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(verifie,800)}).observe(app,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
