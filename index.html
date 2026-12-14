@@ -4252,6 +4252,14 @@ main,.panneau,.card,.consigne,details.fiche{min-width:0;overflow-wrap:break-word
   header::after{display:none}
   .panneau{scroll-margin-top:8px}
 }
+/* Gros caractères : boutons d'enregistrement rangés et toujours lisibles */
+@media (max-width:700px){
+  #app .barreEnr .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+  #app .barreEnr button{min-width:0;width:100%;margin:0;padding-left:6px;padding-right:6px;white-space:normal}
+  #app .barreEnr [data-a="send"]{grid-column:1/-1}
+  #app .barreEnr .ctl>span{grid-column:1/-1;justify-self:center}
+  #app .barreEnr .ctl>span:empty{display:none}
+}
 .paramBoite{max-height:100%;overflow-y:auto}
 .paramTaille{display:flex;align-items:center;gap:8px}
 .paramTaille output{min-width:3.5em;text-align:center}
