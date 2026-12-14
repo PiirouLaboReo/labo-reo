@@ -3217,7 +3217,13 @@ var CGU_HTML='<details style="margin:10px 0"><summary>Lire les conditions d\'uti
   '• Les contenus (textes, audios, vidéos, corrigés) sont protégés par le droit d\'auteur : toute copie, capture ou diffusion est interdite.<br>'+
   '• Votre compte fonctionne sur 3 appareils au maximum.<br>'+
   '• Les connexions (date, type d\'appareil) sont enregistrées pour la sécurité du service.<br>'+
-  '• En cas de non-respect, votre accès peut être suspendu.</p></details>'+
+  '• En cas de non-respect, votre accès peut être suspendu.</p>'+
+  '<p class="msg"><b>Vos données personnelles</b><br>'+
+  '• Données enregistrées : nom, prénom, mot de passe (sous forme chiffrée), enregistrements de votre voix, textes et réponses, progression, notes et commentaires, date et appareil de connexion.<br>'+
+  '• Elles servent uniquement au suivi de votre formation. Votre enseignant formateur y a accès.<br>'+
+  '• Elles sont stockées dans son espace Google Drive. Votre appareil garde aussi vos préférences et, si vous le demandez, votre connexion pendant 30 jours.<br>'+
+  '• Elles sont conservées pendant la durée de la formation. Après votre retrait de la liste des inscrits, elles restent 30 jours en archive avant suppression ; le journal des connexions est conservé à part.<br>'+
+  '• Vous pouvez demander à consulter, corriger ou effacer vos données (journal des connexions compris) auprès de votre enseignant formateur.</p></details>'+
   '<label class="souv"><input type="checkbox" id="lCgu"> J\'ai lu et j\'accepte les conditions d\'utilisation</label>';
 function ecranConnexion(msg,pre){
   pre=pre||{};var neuf=!!pre.nouveau;PROF=null;
