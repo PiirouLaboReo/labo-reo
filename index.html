@@ -4222,8 +4222,8 @@ header #jx{width:100%;min-width:260px;max-width:420px;margin:8px 0 0}
 <script>
 (function(){
   function place(){
-    var jx=document.getElementById('jx'),qui=document.querySelector('#app header .qui');
-    if(jx&&qui&&qui.nextElementSibling!==jx)qui.insertAdjacentElement('afterend',jx);
+    var jx=document.getElementById('jx'),entete=document.querySelector('#app header .entete');
+    if(jx&&entete&&jx.parentNode!==entete)entete.appendChild(jx);
   }
   new MutationObserver(place).observe(document.getElementById('app'),{childList:true,subtree:true});
   place();
@@ -4426,5 +4426,13 @@ button,nav{-webkit-user-select:none;user-select:none}
   range();
 })();
 </script>
+<!-- ===== CORRECTIF : tableau des badges sur ordi, tablette et téléphone ===== -->
+<style id="correctif-badges">
+#app header .entete{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:16px}
+#app header .entete #jx{grid-column:1/-1;justify-self:start;width:100%;min-width:0;max-width:420px}
+#app header .entete #jx.jx-ouvert{justify-self:stretch;max-width:none}
+#app header #jx .jx-badges{grid-template-columns:repeat(auto-fill,minmax(clamp(95px,14vw,160px),1fr))}
+#app header #jx .jx-b img{width:clamp(52px,6vw,80px);height:clamp(52px,6vw,80px)}
+</style>
 </body>
 </html>
