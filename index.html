@@ -4395,5 +4395,36 @@ button,nav{-webkit-user-select:none;user-select:none}
   place();
 })();
 </script>
+<!-- ===== AJOUT : tout sur une seule ligne ===== -->
+<style id="une-ligne">
+#app header .qui{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;width:100%}
+#app .qui .nomE{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app .qui a{flex:none}
+#app .qui #etat{flex:none;max-width:1.3em;overflow:hidden}
+#app .qui #etat:not(.ok):not(.err){visibility:hidden}
+#app .qui .choixApp{order:2;flex:none;margin:0 0 0 auto}
+#app .qui .choixApp button{font-size:0!important;width:32px;height:32px;padding:0!important}
+#app .qui .choixApp button::before{content:"🔁";font-size:15px}
+#app .qui .choixApp #btnParam::before{content:"⚙"}
+</style>
+<script>
+(function(){
+  var app=document.getElementById('app');
+  function range(){
+    var q=app.querySelector('header .qui'),t=q&&q.firstChild;
+    if(t&&t.nodeType===3&&t.textContent.trim()){
+      var s=document.createElement('span');s.className='nomE';s.textContent=t.textContent;
+      q.replaceChild(s,t);
+    }
+    var boutons=document.querySelectorAll('.choixApp button');
+    for(var i=0;i<boutons.length;i++){
+      var nom=boutons[i].id==='btnParam'?'Paramètres':'Changer de version';
+      boutons[i].title=nom;boutons[i].setAttribute('aria-label',nom);
+    }
+  }
+  new MutationObserver(range).observe(app,{childList:true,subtree:true});
+  range();
+})();
+</script>
 </body>
 </html>
